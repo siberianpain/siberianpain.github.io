@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Диван-Сарай • Помощник Официанта</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --surface: #13171e;
+      --card-bg: #161b22;
+      --card-active: #21262d;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --success: #238636;
+      --success-bright: #3fb950;
+      --warning: #d29922;
+      --warning-soft: rgba(210, 153, 34, 0.16);
+      --danger: #da3633;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 12px)) + var(--tg-content-safe-area-inset-top, 0px) + 4px) 12px calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 20px)) + 88px) 12px;
+      user-select: none;
+    }
+
+    .app-shell {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* Заголовок */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 4px 2px;
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+    }
+    .badge-shift {
+      background: rgba(35, 134, 54, 0.2);
+      color: var(--success-bright);
+      border: 1px solid var(--success);
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-paste-open {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(88, 166, 255, 0.45);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-paste-open:active { transform: scale(0.97); background: rgba(88, 166, 255, 0.25); }
+    .btn-icon-hdr {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .btn-icon-hdr:active { background: var(--card-active); }
+
+    /* Скролл столов */
+    .tables-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tables-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      flex: 1;
+    }
+    .tables-scroll::-webkit-scrollbar { display: none; }
+    .table-btn {
+      flex: 0 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 68px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .table-btn.has-items { border-color: rgba(63, 185, 80, 0.45); color: var(--text); }
+    .table-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .table-btn .table-total { font-size: 0.7rem; font-weight: 500; opacity: 0.9; margin-top: 2px; }
+
+    /* Быстрый поиск */
+    .quick-tools {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .search-bar {
+      flex: 1;
+      position: relative;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 34px 10px 13px;
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+    }
+    .search-clear.visible { display: block; }
+
+    .search-results {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      padding: 8px;
+    }
+    .search-results.active { display: block; }
+    .search-results-header {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Рабочая зона стола */
+    .table-view {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .guest-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .guest-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+      gap: 8px;
+    }
+    .guest-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .guest-title { font-weight: 600; font-size: 0.92rem; }
+    .guest-sum { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+    .guest-header-btns { display: flex; gap: 6px; }
+    .btn-add-item {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-remove-guest {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    /* Элементы заказа */
+    .order-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.86rem;
+    }
+    .order-item:last-child { border-bottom: none; }
+    .item-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .item-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .item-name { font-weight: 500; word-break: break-word; }
+    .keeper-code-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(88, 166, 255, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+    }
+    .keeper-code-pill.missing {
+      background: rgba(139, 148, 158, 0.12);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+    .item-comment {
+      font-size: 0.74rem;
+      color: #f2cc60;
+      font-style: italic;
+    }
+    .item-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .course-tag {
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .custom-tag {
+      background: var(--warning-soft);
+      color: #f2cc60;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-action-sm {
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      min-width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-action-sm:active { background: #30363d; }
+
+    /* Модальные окна */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 100;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px 16px calc(env(safe-area-inset-bottom, 16px) + 12px) 16px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .modal-title { font-size: 1rem; font-weight: 700; }
+    .btn-close {
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* Категории меню в модалке */
+    .cat-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .cat-pills::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex: 0 0 auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .modal-search {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .modal-search:focus { border-color: var(--accent); }
+
+    /* Каталог блюд */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 560px) {
+      .menu-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .menu-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+      color: var(--text);
+    }
+    .menu-card:active { background: #1f242c; border-color: var(--accent); }
+    .menu-card-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .menu-card-cat { font-size: 0.67rem; color: var(--text-muted); }
+    .menu-card-title { font-size: 0.81rem; font-weight: 600; line-height: 1.25; }
+    .menu-card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .menu-card-price { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+    .menu-card-vol { font-size: 0.68rem; color: var(--text-muted); }
+
+    /* Окно вставки из заметок */
+    .paste-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn-chip {
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-chip.primary {
+      background: var(--accent-soft);
+      border-color: rgba(88, 166, 255, 0.45);
+      color: var(--accent);
+    }
+    .paste-textarea {
+      width: 100%;
+      min-height: 132px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .paste-textarea:focus { border-color: var(--accent); }
+
+    .paste-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .toggle-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .mode-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    /* Предпросмотр распознанного заказа */
+    .preview-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .preview-table-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.74rem;
+    }
+    .preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+    .preview-guest-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .preview-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.025);
+    }
+    .preview-row-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .preview-row-right { color: var(--accent); font-weight: 600; white-space: nowrap; font-size: 0.78rem; }
+    .preview-empty {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 4px;
+    }
+
+    /* Модалка последовательности кодов для r-keeper */
+    .keeper-seq-banner {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .keeper-seq-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .keeper-seq-string {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.5;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .keeper-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+      max-height: 44vh;
+      overflow-y: auto;
+    }
+    .keeper-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .keeper-step.done {
+      opacity: 0.45;
+      border-color: var(--success);
+      text-decoration: line-through;
+    }
+    .keeper-step-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .keeper-step-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      min-width: 58px;
+      text-align: center;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .keeper-step-code.missing {
+      background: var(--warning-soft);
+      color: #f2cc60;
+      font-size: 0.74rem;
+    }
+    .keeper-step-qty {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-primary-full {
+      flex: 1;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary-full:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Нижняя панель итогов */
+    .dock-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(22, 27, 34, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(env(safe-area-inset-bottom, 12px) + 6px) 14px;
+      z-index: 50;
+    }
+    .dock-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .dock-total { display: flex; flex-direction: column; }
+    .dock-total span { font-size: 0.74rem; color: var(--text-muted); }
+    .dock-total strong { font-size: 1.15rem; color: #fff; }
+    .dock-actions { display: flex; gap: 8px; }
+    .btn-checkout {
+      background: var(--success);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-secondary {
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 11px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 16px) + 76px);
+      transform: translateX(-50%) translateY(20px);
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: calc(100vw - 24px);
+    }
+    .toast.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-undo {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand-group">
+        <div class="brand">Диван-Сарай • OrderPad</div>
+        <div class="badge-shift">● Меню загружено</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon-hdr" id="homeScreenBtn" type="button" title="Добавить ярлык на экран">📲</button>
+        <button class="btn-icon-hdr" id="fullscreenBtn" type="button" title="Полноэкранный режим" aria-label="Полноэкранный режим"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+        <button class="btn-paste-open" id="openPasteBtn" type="button">
+          <span>📋</span>
+          <span>Из заметок</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Переключатель столов -->
+    <div class="tables-row">
+      <div class="tables-scroll" id="tablesContainer"></div>
+    </div>
+
+    <!-- Быстрый поиск по меню -->
+    <div class="quick-tools">
+      <div class="search-bar">
+        <input type="text" id="quickSearch" class="search-input" placeholder="🔍 Поиск по меню, бару или коду кипера...">
+        <button type="button" id="clearSearchBtn" class="search-clear" aria-label="Очистить поиск">✕</button>
+      </div>
+    </div>
+
+    <div class="search-results" id="searchResults">
+      <div class="search-results-header">
+        <span>Нажмите на позицию, чтобы добавить в заказ</span>
+        <span id="searchTargetLabel">Гость #1</span>
+      </div>
+      <div class="menu-grid" id="searchResultsGrid"></div>
+    </div>
+
+    <!-- Список гостей и позиций выбранного стола -->
+    <div class="table-view" id="guestsContainer"></div>
+  </div>
+
+  <!-- Нижняя плашка чека -->
+  <div class="dock-bar">
+    <div class="dock-inner">
+      <div class="dock-total">
+        <span id="dockTableTitle">Стол №1</span>
+        <strong id="dockTotalSum">0 ₽</strong>
+      </div>
+      <div class="dock-actions">
+        <button type="button" class="btn-secondary" id="addGuestBtn">+ Гость</button>
+        <button type="button" class="btn-checkout" id="openKeeperModalBtn">⌨️ Коды в кипер</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно каталога блюд -->
+  <div class="modal" id="menuModal">
+    <div class="modal-content" id="menuModalContent">
+      <div class="modal-header">
+        <strong class="modal-title" id="modalTitle">Добавить позицию</strong>
+        <button type="button" class="btn-close" id="closeMenuModalBtn" aria-label="Закрыть">✕</button>
+      </div>
+      <input type="text" id="modalMenuSearch" class="modal-search" placeholder="Фильтр блюд и напитков...">
+      <div class="cat-pills" id="categoryPills"></div>
+      <div class="menu-grid" id="menuItemsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно вставки заказа из заметок -->
+  <div class="modal" id="pasteModal">
+    <div class="modal-content" id="pasteModalContent">
+      <div class="modal-header">
+        <strong class="modal-title">📋 Вставка заказа из заметок</strong>
+        <button type="button" class="btn-close" id="closePasteModalBtn" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="paste-toolbar">
+        <button type="button" class="btn-chip primary" id="clipboardPasteBtn">Вставить из буфера</button>
+        <button type="button" class="btn-chip" id="fillExampleBtn">Пример заметки</button>
+        <button type="button" class="btn-chip" id="clearPasteBtn">Очистить</button>
+      </div>
+
+      <textarea
+        id="notesInput"
+        class="paste-textarea"
+        placeholder="Вставьте текст из Заметок...&#10;Например:&#10;Стол 3&#10;Гость 1:&#10;Плов ташкентский 1&#10;Ачик-чучук&#10;Шашлык из баранины 2 (без лука)&#10;Гость 2:&#10;Том-Ям с морепродуктами&#10;Ташкентский чай"
+      ></textarea>
+
+      <div class="paste-options">
+        <label class="toggle-label">
+          <input type="checkbox" id="autoTransferToggle" checked>
+          <span>Автоперенос сразу при вставке</span>
+        </label>
+        <select id="importModeSelect" class="mode-select" aria-label="Режим переноса">
+          <option value="append">Добавить к текущему</option>
+          <option value="replace">Заменить заказ стола</option>
+        </select>
+      </div>
+
+      <div class="preview-box">
+        <div class="preview-header">
+          <span>Распознанный заказ</span>
+          <span class="preview-table-badge" id="previewTableBadge">Стол №1</span>
+        </div>
+        <div class="preview-list" id="previewList">
+          <div class="preview-empty">Вставьте или введите заметку — позиции распознаются автоматически</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-primary-full" id="applyImportBtn" disabled>Перенести в заказ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно последовательности кодов r-keeper -->
+  <div class="modal" id="keeperModal">
+    <div class="modal-content" id="keeperModalContent">
+      <div class="modal-header">
+        <strong class="modal-title" id="keeperModalTitle">⌨️ Последовательность кодов (Кипер)</strong>
+        <button type="button" class="btn-close" id="closeKeeperModalBtn" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="keeper-seq-banner">
+        <div class="keeper-seq-label">
+          <span>Быстрая строка ввода (нажимайте на позиции ниже, чтобы отмечать вбитые)</span>
+        </div>
+        <div class="keeper-seq-string" id="keeperSequenceText">—</div>
+      </div>
+
+      <div class="keeper-steps" id="keeperStepsList"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="copyCodesOnlyBtn">Копировать коды</button>
+        <button type="button" class="btn-primary-full" id="copyOrderBtn">Копировать весь чек</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast-уведомление -->
+  <div class="toast" id="toastEl">
+    <span id="toastText"></span>
+    <button type="button" class="toast-undo" id="toastUndoBtn" style="display: none;">Отменить</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'divan_saray_orderpad_v3';
+
+    // Полный актуальный каталог: основное меню + барное меню Диван-Сарай.
+    // Поле `code` подготовлено для загрузки реальных кодов позиций из r-keeper.
+    const MENU_CATALOG = [
+      // === ПЛОВ И ДОПОЛНЕНИЯ ===
+      { id: 1001, code: "3986", name: "Плов Ташкентский", vol: "300г", price: 525, cat: "Плов", course: 2, kw: ["плов", "ташкентский"] },
+      { id: 1002, code: "", name: "Плов Байрам (на 4 гостей)", vol: "1200/360г", price: 3250, cat: "Плов", course: 2, kw: ["плов байрам", "байрам плов"] },
+      { id: 1003, code: "2160", name: "Жареный чеснок (к плову)", vol: "30г", price: 120, cat: "Плов", course: 2, kw: ["жареный чеснок", "чеснок"] },
+      { id: 1004, code: "2161", name: "Зерна граната (к плову)", vol: "30г", price: 120, cat: "Плов", course: 2, kw: ["зерна граната", "гранат"] },
+      { id: 1005, code: "2163", name: "Маринованный лук (к плову)", vol: "30г", price: 95, cat: "Плов", course: 2, kw: ["маринованный лук", "лук к плову"] },
+      { id: 1006, code: "2165", name: "Перепелиные яйца (3 шт)", vol: "3шт", price: 120, cat: "Плов", course: 2, kw: ["перепелиные яйца", "яйца"] },
+      { id: 1007, code: "2164", name: "Маринованные огурцы (к плову)", vol: "30г", price: 120, cat: "Плов", course: 2, kw: ["маринованные огурцы"] },
+      { id: 1008, code: "2157", name: "Ачик-чучук", vol: "150г", price: 325, cat: "Плов", course: 1, kw: ["ачик", "ачичук", "ачик-чучук"] },
+      { id: 1009, code: "2835", name: "Шакароп", vol: "150г", price: 325, cat: "Плов", course: 1, kw: ["шакароп", "шакароб"] },
+
+      // === НА КОМПАНИЮ ===
+      { id: 1101, code: "3915", name: "Сырные палочки", vol: "150/50г", price: 395, cat: "На компанию", course: 1, kw: ["сырные палочки", "палочки"] },
+      { id: 1102, code: "2890", name: "Чесночные гренки", vol: "100/50г", price: 325, cat: "На компанию", course: 1, kw: ["чесночные гренки", "гренки"] },
+      { id: 1103, code: "3468", name: "Кольца кальмара", vol: "120/50г", price: 495, cat: "На компанию", course: 1, kw: ["кольца кальмара", "кальмар"] },
+      { id: 1104, code: "2826", name: "Пивная закуска", vol: "500/100г", price: 1250, cat: "На компанию", course: 1, kw: ["пивная закуска", "пивная тарелка"] },
+      { id: 1105, code: "1163", name: "Казы узбекские", vol: "80/50г", price: 595, cat: "На компанию", course: 1, kw: ["казы", "казы узбекские"] },
+      { id: 1106, code: "1165", name: "Казылык татарский", vol: "80/50г", price: 595, cat: "На компанию", course: 1, kw: ["казылык", "татарский"] },
+      { id: 1107, code: "1171", name: "Язык говяжий отварной", vol: "80/50г", price: 525, cat: "На компанию", course: 1, kw: ["язык говяжий", "язык"] },
+      { id: 1108, code: "3701", name: "Копченый куриный рулет", vol: "80/50г", price: 475, cat: "На компанию", course: 1, kw: ["куриный рулет", "рулет"] },
+      { id: 1109, code: "", name: "Мангал Байрам (на 6 гостей)", vol: "1440/200г", price: 4450, cat: "На компанию", course: 2, kw: ["мангал байрам", "ассорти мангал"] },
+
+      // === ХОЛОДНЫЕ ЗАКУСКИ ===
+      { id: 1201, code: "975", name: "Сырная тарелка", vol: "200/90г", price: 825, cat: "Холодные закуски", course: 1, kw: ["сырная тарелка", "сырное ассорти"] },
+      { id: 1202, code: "964", name: "Сельдь слабосоленая", vol: "200г", price: 475, cat: "Холодные закуски", course: 1, kw: ["сельдь", "селедка"] },
+      { id: 1203, code: "973", name: "Соленья", vol: "350г", price: 495, cat: "Холодные закуски", course: 1, kw: ["соленья", "солености"] },
+      { id: 1204, code: "2825", name: "Лосось слабого посола", vol: "100/20г", price: 895, cat: "Холодные закуски", course: 1, kw: ["лосось слабого посола", "лосось с/с", "семга"] },
+      { id: 1205, code: "977", name: "Хрустящие грузди", vol: "100/50г", price: 675, cat: "Холодные закуски", course: 1, kw: ["грузди", "хрустящие грузди"] },
+      { id: 1206, code: "962", name: "Рулетики из баклажанов", vol: "150г", price: 475, cat: "Холодные закуски", course: 1, kw: ["рулетики из баклажанов", "рулетики", "баклажаны рулетики"] },
+      { id: 1207, code: "971", name: "Свежие овощи", vol: "350г", price: 495, cat: "Холодные закуски", course: 1, kw: ["свежие овощи", "овощная тарелка", "овощи"] },
+      { id: 1208, code: "773", name: "Сыр с печ. перцем ДС", vol: "", price: 245, cat: "Холодные закуски", course: 1, kw: ["сыр с печеным перцем", "сыр с перцем"] },
+
+      // === САЛАТЫ ===
+      { id: 1301, code: "2166", name: "Салат Ташкент", vol: "160г", price: 495, cat: "Салаты", course: 1, kw: ["салат ташкент", "ташкент"] },
+      { id: 1302, code: "980", name: "Салат Йомшак", vol: "200г", price: 575, cat: "Салаты", course: 1, kw: ["йомшак", "емшак"] },
+      { id: 1303, code: "996", name: "Цезарь с курицей", vol: "220г", price: 625, cat: "Салаты", course: 1, kw: ["цезарь с курицей", "цезарь курица", "цезарь"] },
+      { id: 1304, code: "999", name: "Цезарь с креветками", vol: "220г", price: 745, cat: "Салаты", course: 1, kw: ["цезарь с креветками", "цезарь креветки"] },
+      { id: 1305, code: "997", name: "Цезарь с обжаренным лососем", vol: "220г", price: 795, cat: "Салаты", course: 1, kw: ["цезарь с лососем", "цезарь лосось"] },
+      { id: 1306, code: "3708", name: "Салат с хрустящим баклажаном", vol: "210г", price: 625, cat: "Салаты", course: 1, kw: ["хрустящим баклажаном", "салат с баклажаном", "баклажан салат"] },
+      { id: 1307, code: "982", name: "Салат Камалак", vol: "200г", price: 475, cat: "Салаты", course: 1, kw: ["камалак", "греческий"] },
+      { id: 1308, code: "990", name: "Салат с жареным цыпленком", vol: "200г", price: 545, cat: "Салаты", course: 1, kw: ["жареным цыпленком", "салат с цыпленком"] },
+      { id: 1309, code: "992", name: "Тавук-салат", vol: "200г", price: 525, cat: "Салаты", course: 1, kw: ["тавук", "тавук салат"] },
+      { id: 1310, code: "3711", name: "Салат с лососем и домашним сыром", vol: "220г", price: 695, cat: "Салаты", course: 1, kw: ["лососем и домашним сыром", "лосось сыр салат"] },
+      { id: 1311, code: "4422", name: "Салат Хай Тай", vol: "230г", price: 725, cat: "Салаты", course: 1, kw: ["хай тай", "хайтай"] },
+
+      // === СУПЫ ===
+      { id: 1401, code: "1016", name: "Лагман", vol: "350/10г", price: 545, cat: "Супы", course: 1, kw: ["лагман"] },
+      { id: 1402, code: "1011", name: "Шурпа наваристая", vol: "450г", price: 595, cat: "Супы", course: 1, kw: ["шурпа", "шурпа наваристая"] },
+      { id: 1403, code: "1007", name: "Харчо", vol: "350/10г", price: 525, cat: "Супы", course: 1, kw: ["харчо"] },
+      { id: 1404, code: "3918", name: "Бозбаш", vol: "350г", price: 475, cat: "Супы", course: 1, kw: ["бозбаш"] },
+      { id: 1405, code: "1017", name: "Том-Ям с курицей", vol: "350/70г", price: 645, cat: "Супы", course: 1, kw: ["том ям с курицей", "том ям курица", "томям курица"] },
+      { id: 1406, code: "1018", name: "Том-Ям с морепродуктами", vol: "350/70г", price: 795, cat: "Супы", course: 1, kw: ["том ям с морепродуктами", "том ям морепродукты", "том ям"] },
+      { id: 1407, code: "1003", name: "Мерджимек турецкий", vol: "300г", price: 495, cat: "Супы", course: 1, kw: ["мерджимек", "чечевичный"] },
+      { id: 1408, code: "1009", name: "Токмач", vol: "350г", price: 445, cat: "Супы", course: 1, kw: ["токмач", "лапша куриная"] },
+
+      // === ВЫПЕЧКА И ЛЕПКА ===
+      { id: 1501, code: "925", name: "Узбекская тандырная лепешка", vol: "170г", price: 120, cat: "Выпечка и лепка", course: 1, kw: ["лепешка", "тандырная лепешка"] },
+      { id: 1502, code: "931", name: "Чебурек с бараниной", vol: "160г", price: 425, cat: "Выпечка и лепка", course: 1, kw: ["чебурек баранина", "чебурек с бараниной"] },
+      { id: 1503, code: "933", name: "Чебурек с говядиной", vol: "160г", price: 425, cat: "Выпечка и лепка", course: 1, kw: ["чебурек говядина", "чебурек с говядиной", "чебурек"] },
+      { id: 1504, code: "920", name: "Мини чебуреки с бараниной", vol: "140/50г", price: 425, cat: "Выпечка и лепка", course: 1, kw: ["мини чебуреки баранина"] },
+      { id: 1505, code: "922", name: "Мини чебуреки с говядиной", vol: "140/50г", price: 425, cat: "Выпечка и лепка", course: 1, kw: ["мини чебуреки говядина", "мини чебуреки"] },
+      { id: 1506, code: "2523", name: "Кутаб с картофелем и луком", vol: "120г", price: 375, cat: "Выпечка и лепка", course: 1, kw: ["кутаб картофель", "кутаб с картошкой"] },
+      { id: 1507, code: "2526", name: "Кутаб с сыром и зеленью", vol: "120г", price: 375, cat: "Выпечка и лепка", course: 1, kw: ["кутаб сыр", "кутаб с сыром", "кутаб"] },
+      { id: 1508, code: "929", name: "Хачапури по-мегрельски", vol: "280г", price: 625, cat: "Выпечка и лепка", course: 1, kw: ["хачапури по мегрельски", "мегрельски", "мегрельский"] },
+      { id: 1509, code: "927", name: "Хачапури по-аджарски", vol: "360г", price: 675, cat: "Выпечка и лепка", course: 1, kw: ["хачапури по аджарски", "аджарски", "аджарский", "хачапури"] },
+      { id: 1510, code: "3717", name: "Жувава (уйгурские пельмени)", vol: "200/50г", price: 525, cat: "Выпечка и лепка", course: 2, kw: ["жувава", "пельмени"] },
+      { id: 1511, code: "1029", name: "Манты на пару с бараниной", vol: "160/50г", price: 425, cat: "Выпечка и лепка", course: 2, kw: ["манты на пару баранина", "манты с бараниной", "манты баранина"] },
+      { id: 15111, code: "1035", name: "Жареные манты с бараниной", vol: "160/50г", price: 425, cat: "Выпечка и лепка", course: 2, kw: ["жареные манты баранина", "манты жареные баранина"] },
+      { id: 1512, code: "1031", name: "Манты на пару с говядиной", vol: "160/50г", price: 425, cat: "Выпечка и лепка", course: 2, kw: ["манты на пару говядина", "манты с говядиной", "манты говядина", "манты"] },
+      { id: 15121, code: "2168", name: "Жареные манты с говядиной", vol: "160/50г", price: 425, cat: "Выпечка и лепка", course: 2, kw: ["жареные манты говядина", "манты жареные говядина"] },
+      { id: 1513, code: "4167", name: "Хинкали с говядиной (1 шт)", vol: "1шт", price: 165, cat: "Выпечка и лепка", course: 2, kw: ["хинкали с говядиной", "хинкали говядина", "хинкали"] },
+      { id: 1514, code: "4165", name: "Хинкали с бараниной (1 шт)", vol: "1шт", price: 175, cat: "Выпечка и лепка", course: 2, kw: ["хинкали с бараниной", "хинкали баранина"] },
+      { id: 1515, code: "4163", name: "Хинкали с сыром и грибами (1 шт)", vol: "1шт", price: 165, cat: "Выпечка и лепка", course: 2, kw: ["хинкали с сыром", "хинкали сыр грибы"] },
+
+      // === ГОРЯЧИЕ БЛЮДА ===
+      { id: 1601, code: "3923", name: "Чкмерули", vol: "300г", price: 675, cat: "Горячие блюда", course: 2, kw: ["чкмерули", "шкмерули"] },
+      { id: 1602, code: "3084", name: "Чашушули", vol: "350г", price: 695, cat: "Горячие блюда", course: 2, kw: ["чашушули"] },
+      { id: 1603, code: "4430", name: "Катыр-кебаб", vol: "300г", price: 795, cat: "Горячие блюда", course: 2, kw: ["катыр кебаб", "катыр"] },
+      { id: 1604, code: "2167", name: "Семечки барашка", vol: "200/150г", price: 975, cat: "Горячие блюда", course: 2, kw: ["семечки барашка", "семечки"] },
+      { id: 1605, code: "2169", name: "Казан-кебаб из баранины", vol: "200/150г", price: 1250, cat: "Горячие блюда", course: 2, kw: ["казан кебаб", "казан"] },
+      { id: 1606, code: "844", name: "Цыпленок тапака", vol: "250/40г", price: 825, cat: "Горячие блюда", course: 2, kw: ["цыпленок тапака", "тапака", "табака"] },
+      { id: 1607, code: "1027", name: "Каурма лагман", vol: "320г", price: 625, cat: "Горячие блюда", course: 2, kw: ["каурма лагман", "каурма"] },
+      { id: 1608, code: "2844", name: "Бешбармак из говядины", vol: "300/100г", price: 645, cat: "Горячие блюда", course: 2, kw: ["бешбармак", "беш"] },
+      { id: 1609, code: "1023", name: "Долма", vol: "300/50г", price: 725, cat: "Горячие блюда", course: 2, kw: ["долма"] },
+      { id: 1610, code: "4429", name: "Дворцовый бифштекс", vol: "350г", price: 725, cat: "Горячие блюда", course: 2, kw: ["дворцовый бифштекс", "бифштекс"] },
+      { id: 1611, code: "1021", name: "Гош Сай уйгурский", vol: "300г", price: 675, cat: "Горячие блюда", course: 2, kw: ["гош сай", "гошсай"] },
+
+      // === МАНГАЛ И СОУСЫ ===
+      { id: 1701, code: "", name: "Уч-панжа хивинская", vol: "180/20г", price: 1250, cat: "Мангал и соусы", course: 2, kw: ["уч панжа", "учпанжа"] },
+      { id: 1702, code: "", name: "Люля-кебаб из курицы", vol: "80/20г", price: 475, cat: "Мангал и соусы", course: 2, kw: ["люля курица", "люля из курицы", "люля"] },
+      { id: 1703, code: "", name: "Люля-кебаб из телятины", vol: "80/20г", price: 525, cat: "Мангал и соусы", course: 2, kw: ["люля телятина", "люля из телятины", "люля говядина"] },
+      { id: 1704, code: "1076", name: "Люля-кебаб из баранины", vol: "80/20г", price: 575, cat: "Мангал и соусы", course: 2, kw: ["люля баранина", "люля из баранины"] },
+      { id: 1705, code: "", name: "Шашлык из курицы", vol: "100/20г", price: 575, cat: "Мангал и соусы", course: 2, kw: ["шашлык курица", "шашлык из курицы", "шашлык куриный"] },
+      { id: 1706, code: "", name: "Шашлык из телятины", vol: "100/20г", price: 675, cat: "Мангал и соусы", course: 2, kw: ["шашлык телятина", "шашлык из телятины", "шашлык говядина"] },
+      { id: 1707, code: "", name: "Шашлык из баранины", vol: "100/20г", price: 725, cat: "Мангал и соусы", course: 2, kw: ["шашлык баранина", "шашлык из баранины", "шашлык"] },
+      { id: 1708, code: "", name: "Соус Азиатский", vol: "50г", price: 125, cat: "Мангал и соусы", course: 2, kw: ["соус азиатский", "азиатский соус"] },
+      { id: 1709, code: "", name: "Соус Ореховый", vol: "50г", price: 125, cat: "Мангал и соусы", course: 2, kw: ["соус ореховый", "ореховый соус"] },
+      { id: 1710, code: "", name: "Соус Наршараб", vol: "50г", price: 125, cat: "Мангал и соусы", course: 2, kw: ["наршараб"] },
+      { id: 1711, code: "", name: "Соус Аджика острая", vol: "50г", price: 90, cat: "Мангал и соусы", course: 2, kw: ["аджика"] },
+      { id: 1712, code: "", name: "Соус Томатный с кинзой", vol: "50г", price: 90, cat: "Мангал и соусы", course: 2, kw: ["томатный соус", "соус томатный"] },
+      { id: 1713, code: "", name: "Соус Чесночный с зеленью", vol: "50г", price: 90, cat: "Мангал и соусы", course: 2, kw: ["чесночный соус", "соус чесночный"] },
+      { id: 1714, code: "", name: "Соус Лаза жгучая перечная", vol: "30г", price: 90, cat: "Мангал и соусы", course: 2, kw: ["лаза", "соус лаза"] },
+
+      // === ГАРНИРЫ ===
+      { id: 1801, code: "", name: "Овощи гриль", vol: "150г", price: 395, cat: "Гарниры", course: 2, kw: ["овощи гриль"] },
+      { id: 1802, code: "", name: "Шампиньоны с сулугуни в кеци", vol: "170г", price: 495, cat: "Гарниры", course: 2, kw: ["шампиньоны", "грибы с сулугуни", "кеци"] },
+      { id: 1803, code: "", name: "Картофельные дольки", vol: "150г", price: 295, cat: "Гарниры", course: 2, kw: ["картофельные дольки", "дольки"] },
+      { id: 1804, code: "", name: "Картофельное пюре", vol: "150г", price: 325, cat: "Гарниры", course: 2, kw: ["пюре", "картофельное пюре"] },
+      { id: 1805, code: "", name: "Картофель фри", vol: "150г", price: 295, cat: "Гарниры", course: 2, kw: ["фри", "картофель фри", "картошка фри"] },
+      { id: 1806, code: "", name: "Жасминовый рис", vol: "150г", price: 245, cat: "Гарниры", course: 2, kw: ["жасминовый рис", "рис"] },
+      { id: 1807, code: "", name: "Картофель жареный с луком и грибами в сливках", vol: "150г", price: 375, cat: "Гарниры", course: 2, kw: ["картофель жареный", "жареная картошка"] },
+
+      // === РЫБНЫЕ БЛЮДА ===
+      { id: 1901, code: "4442", name: "Хорезмский лагман (с лососем)", vol: "350г", price: 895, cat: "Рыбные блюда", course: 2, kw: ["хорезмский лагман", "хорезмский"] },
+      { id: 1902, code: "1037", name: "Стейк из лосося", vol: "150/30г", price: 1250, cat: "Рыбные блюда", course: 2, kw: ["стейк из лосося", "стейк лосось"] },
+      { id: 1903, code: "3469", name: "Креветки темпура", vol: "160/50г", price: 825, cat: "Рыбные блюда", course: 1, kw: ["креветки темпура", "темпура"] },
+      { id: 1904, code: "864", name: "Креветки тигровые в соусе Том Ям", vol: "130/10г", price: 825, cat: "Рыбные блюда", course: 2, kw: ["креветки том ям", "креветки тигровые том ям", "креветки тигровые"] },
+      { id: 19041, code: "2391", name: "Креветки тигровые (имбирь+чеснок)", vol: "130/10г", price: 825, cat: "Рыбные блюда", course: 2, kw: ["креветки имбирь чеснок", "креветки имбирь"] },
+      { id: 1905, code: "849", name: "Долма из щуки", vol: "", price: 725, cat: "Рыбные блюда", course: 2, kw: ["долма из щуки", "долма щука"] },
+
+      // === ДЕСЕРТЫ ===
+      { id: 2001, code: "3928", name: "Шоколадный брауни", vol: "100/70г", price: 575, cat: "Десерты", course: 3, kw: ["брауни"] },
+      { id: 2002, code: "2404", name: "Горячая пахлава с фисташковым мороженым", vol: "100/70г", price: 545, cat: "Десерты", course: 3, kw: ["пахлава"] },
+      { id: 2003, code: "1145", name: "Мороженое Пломбир", vol: "70г", price: 225, cat: "Десерты", course: 3, kw: ["мороженое пломбир", "мороженое ванильное", "мороженое"] },
+      { id: 20031, code: "1148", name: "Мороженое Фисташка", vol: "70г", price: 225, cat: "Десерты", course: 3, kw: ["мороженое фисташка", "фисташковое мороженое"] },
+      { id: 20032, code: "2122", name: "Мороженое Шоколад", vol: "70г", price: 225, cat: "Десерты", course: 3, kw: ["мороженое шоколад", "шоколадное мороженое"] },
+      { id: 2004, code: "", name: "Мед", vol: "50г", price: 275, cat: "Десерты", course: 3, kw: ["мед"] },
+      { id: 2005, code: "", name: "Варенье (кизил/черешня/вишня)", vol: "100г", price: 275, cat: "Десерты", course: 3, kw: ["варенье"] },
+      { id: 2006, code: "2185", name: "Тарелка восточных сладостей", vol: "260г", price: 625, cat: "Десерты", course: 3, kw: ["восточных сладостей", "сладости"] },
+      { id: 2007, code: "768", name: "Нуга персидская", vol: "80г", price: 245, cat: "Десерты", course: 3, kw: ["нуга"] },
+      { id: 2008, code: "845", name: "Кокандская халва", vol: "80г", price: 245, cat: "Десерты", course: 3, kw: ["халва"] },
+      { id: 2009, code: "846", name: "Муравейник", vol: "100г", price: 245, cat: "Десерты", course: 3, kw: ["муравейник"] },
+      { id: 2010, code: "1151", name: "Щербет сливочный с орехами «Диван-Сарай»", vol: "100/10г", price: 425, cat: "Десерты", course: 3, kw: ["щербет"] },
+      { id: 2011, code: "847", name: "Торт Медовик", vol: "150г", price: 425, cat: "Десерты", course: 3, kw: ["медовик"] },
+      { id: 2012, code: "842", name: "Торт Наполеон", vol: "150г", price: 425, cat: "Десерты", course: 3, kw: ["наполеон"] },
+      { id: 2013, code: "843", name: "Торт Эстерхази", vol: "150г", price: 425, cat: "Десерты", course: 3, kw: ["эстерхази"] },
+      { id: 2014, code: "3445", name: "Ореховый торт", vol: "150г", price: 425, cat: "Десерты", course: 3, kw: ["ореховый торт"] },
+      { id: 2015, code: "3447", name: "Орео кейк", vol: "150г", price: 425, cat: "Десерты", course: 3, kw: ["орео", "орео кейк"] },
+      { id: 2016, code: "3927", name: "Баурсаки с карамельным топпингом", vol: "", price: 195, cat: "Десерты", course: 3, kw: ["баурсаки карамель", "баурсаки"] },
+      { id: 2017, code: "3992", name: "Баурсаки с сахарной пудрой", vol: "", price: 195, cat: "Десерты", course: 3, kw: ["баурсаки пудра", "баурсаки с пудрой"] },
+      { id: 2018, code: "3926", name: "Баурсаки с шоколадным топпингом", vol: "", price: 195, cat: "Десерты", course: 3, kw: ["баурсаки шоколад"] },
+      { id: 2019, code: "848", name: "Чизкейк Малина (подарок)", vol: "", price: 395, cat: "Десерты", course: 3, kw: ["чизкейк малина", "чизкейк подарок"] },
+      { id: 2020, code: "1149", name: "Щербет в подарок", vol: "", price: 103, cat: "Десерты", course: 3, kw: ["щербет в подарок"] },
+      { id: 2021, code: "909", name: "Топпинг шоколад 50г", vol: "50г", price: 70, cat: "Десерты", course: 3, kw: ["топпинг шоколад 50"] },
+      // === ДЕТСКОЕ МЕНЮ (ДМ) ===
+      { id: 2501, code: "3792", name: "Картоф. дольки 100г (ДМ)", vol: "100г", price: 145, cat: "Детское меню", course: 2, kw: ["дольки дм", "детские дольки"] },
+      { id: 2502, code: "4261", name: "Картофель ФРИ 100г (ДМ)", vol: "100г", price: 145, cat: "Детское меню", course: 2, kw: ["фри дм", "детский фри"] },
+      { id: 2503, code: "3794", name: "Пюре картофельное 100г (ДМ)", vol: "100г", price: 145, cat: "Детское меню", course: 2, kw: ["пюре дм", "детское пюре"] },
+      { id: 2504, code: "3806", name: "Макарошки Джинна / Паста в сливоч. соусе (ДМ)", vol: "", price: 225, cat: "Детское меню", course: 2, kw: ["макарошки джинна", "паста дм", "макарошки"] },
+      { id: 2505, code: "3801", name: "Алмазные пельмешки (ДМ)", vol: "", price: 325, cat: "Детское меню", course: 2, kw: ["алмазные пельмешки", "пельмешки дм"] },
+      { id: 2506, code: "4265", name: "Куриные котлеты + Дольки (ДМ)", vol: "", price: 395, cat: "Детское меню", course: 2, kw: ["котлеты дольки дм", "куриные котлеты дольки"] },
+      { id: 2507, code: "4264", name: "Куриные котлеты + ФРИ (ДМ)", vol: "", price: 395, cat: "Детское меню", course: 2, kw: ["котлеты фри дм", "куриные котлеты фри"] },
+      { id: 2508, code: "4263", name: "Куриные котлеты + Пюре (ДМ)", vol: "", price: 395, cat: "Детское меню", course: 2, kw: ["котлеты пюре дм", "куриные котлеты пюре"] },
+      { id: 2509, code: "4266", name: "Наггетсы куриные + Дольки (ДМ)", vol: "", price: 395, cat: "Детское меню", course: 2, kw: ["наггетсы дольки"] },
+      { id: 2510, code: "4267", name: "Наггетсы куриные + Пюре (ДМ)", vol: "", price: 395, cat: "Детское меню", course: 2, kw: ["наггетсы пюре"] },
+      { id: 2511, code: "4268", name: "Наггетсы куриные + ФРИ (ДМ)", vol: "", price: 395, cat: "Детское меню", course: 2, kw: ["наггетсы фри", "наггетсы"] },
+      { id: 2512, code: "3775", name: "Звезда Востока мороженое (ДМ)", vol: "", price: 265, cat: "Детское меню", course: 3, kw: ["звезда востока", "мороженое дм"] },
+      { id: 2513, code: "4262", name: "Сырники с топингом (ДМ)", vol: "", price: 195, cat: "Детское меню", course: 3, kw: ["сырники"] },
+      { id: 2514, code: "3807", name: "Ветчина из индейки 40г (ДМ)", vol: "40г", price: 95, cat: "Детское меню", course: 1, kw: ["ветчина из индейки дм"] },
+      { id: 2515, code: "3808", name: "Куриное филе 50г (ДМ)", vol: "50г", price: 95, cat: "Детское меню", course: 1, kw: ["куриное филе дм"] },
+      { id: 2516, code: "3810", name: "Томаты черри 40г (ДМ)", vol: "40г", price: 65, cat: "Детское меню", course: 1, kw: ["томаты черри дм"] },
+      { id: 2517, code: "3809", name: "Шампиньоны обжар. 20г (ДМ)", vol: "20г", price: 65, cat: "Детское меню", course: 1, kw: ["шампиньоны обжар дм"] },
+      { id: 2518, code: "3773", name: "Суп Абу / куриный суп-лапша (ДМ)", vol: "", price: 245, cat: "Детское меню", course: 1, kw: ["суп абу", "детский суп"] },
+      { id: 2519, code: "3804", name: "Пицца Жасмин / с томатами (ДМ)", vol: "", price: 395, cat: "Детское меню", course: 2, kw: ["пицца жасмин"] },
+      { id: 2520, code: "3803", name: "Пицца Алладин / с ветчиной (ДМ)", vol: "", price: 395, cat: "Детское меню", course: 2, kw: ["пицца алладин", "пицца аладин"] },
+      { id: 2521, code: "3769", name: "Салат Раджа / Оливье (ДМ)", vol: "", price: 195, cat: "Детское меню", course: 1, kw: ["салат раджа", "оливье"] },
+      { id: 2522, code: "947", name: "Салат Яго / овощной (ДМ)", vol: "", price: 195, cat: "Детское меню", course: 1, kw: ["салат яго", "овощной салат дм"] },
+
+      // === БАР: Б/А НАПИТКИ, ЛИМОНАДЫ, ВОДА, СОКИ, МИЛКШЕЙКИ ===
+      { id: 3001, code: "1369", name: "Айран классический", vol: "300мл", price: 245, cat: "Б/а напитки", course: 1, kw: ["айран классический", "айран"] },
+      { id: 3002, code: "1370", name: "Айран с укропом", vol: "300мл", price: 245, cat: "Б/а напитки", course: 1, kw: ["айран с укропом", "айран укроп"] },
+      { id: 3003, code: "3823", name: "Лимонад Ледяная облепиха 250мл", vol: "250мл", price: 325, cat: "Б/а напитки", course: 1, kw: ["ледяная облепиха 250", "лимонад облепиха"] },
+      { id: 3004, code: "4173", name: "Лимонад Ледяная облепиха 750мл", vol: "750мл", price: 725, cat: "Б/а напитки", course: 1, kw: ["ледяная облепиха 750", "облепиха кувшин"] },
+      { id: 3005, code: "1319", name: "Лимонад Клубника-фейхоа 250мл", vol: "250мл", price: 325, cat: "Б/а напитки", course: 1, kw: ["клубника фейхоа 250", "лимонад клубника"] },
+      { id: 3006, code: "1357", name: "Лимонад Клубника-фейхоа 750мл", vol: "750мл", price: 725, cat: "Б/а напитки", course: 1, kw: ["клубника фейхоа 750", "клубника кувшин"] },
+      { id: 3007, code: "1325", name: "Лимонад Гранат-смородина 250мл", vol: "250мл", price: 325, cat: "Б/а напитки", course: 1, kw: ["гранат смородина 250", "лимонад гранат"] },
+      { id: 3008, code: "1359", name: "Лимонад Гранат-смородина 750мл", vol: "750мл", price: 725, cat: "Б/а напитки", course: 1, kw: ["гранат смородина 750", "гранат кувшин"] },
+      { id: 3009, code: "1351", name: "Лимонад Грушевый с мятой 250мл", vol: "250мл", price: 325, cat: "Б/а напитки", course: 1, kw: ["грушевый с мятой 250", "лимонад грушевый", "грушевый лимонад"] },
+      { id: 3010, code: "1360", name: "Лимонад Грушевый с мятой 750мл", vol: "750мл", price: 725, cat: "Б/а напитки", course: 1, kw: ["грушевый с мятой 750", "грушевый кувшин"] },
+      { id: 3011, code: "1352", name: "Лимонад Тропический 250мл", vol: "250мл", price: 325, cat: "Б/а напитки", course: 1, kw: ["лимонад тропический 250", "лимонад тропический"] },
+      { id: 3012, code: "1361", name: "Лимонад Тропический 750мл", vol: "750мл", price: 725, cat: "Б/а напитки", course: 1, kw: ["лимонад тропический 750", "тропический кувшин"] },
+      { id: 3013, code: "924", name: "Мохито б/а", vol: "200мл", price: 345, cat: "Б/а напитки", course: 1, kw: ["б а мохито", "безалкогольный мохито", "мохито б/а"] },
+      { id: 3014, code: "935", name: "Пинья Колада б/а", vol: "200мл", price: 345, cat: "Б/а напитки", course: 1, kw: ["б а пинья колада", "безалкогольная пинья"] },
+      { id: 3015, code: "936", name: "Май-Тай б/а", vol: "200мл", price: 345, cat: "Б/а напитки", course: 1, kw: ["б а май тай", "безалкогольный май тай"] },
+      { id: 3016, code: "937", name: "Глинтвейн белый б/а", vol: "200мл", price: 345, cat: "Б/а напитки", course: 1, kw: ["глинтвейн белый б/а", "белый б/а глинтвейн"] },
+      { id: 30161, code: "938", name: "Глинтвейн красный б/а", vol: "200мл", price: 345, cat: "Б/а напитки", course: 1, kw: ["глинтвейн красный б/а", "б а глинтвейн", "безалкогольный глинтвейн"] },
+      { id: 3017, code: "1366", name: "Смузи Клубника-фейхоа", vol: "300мл", price: 375, cat: "Б/а напитки", course: 1, kw: ["смузи клубника", "смузи фейхоа"] },
+      { id: 3018, code: "1364", name: "Смузи Тропический", vol: "300мл", price: 375, cat: "Б/а напитки", course: 1, kw: ["смузи тропический"] },
+      { id: 3019, code: "1379", name: "Милкшейк Баунти", vol: "300мл", price: 425, cat: "Б/а напитки", course: 1, kw: ["милкшейк баунти", "милк шейк баунти"] },
+      { id: 30191, code: "1380", name: "Милкшейк Ваниль", vol: "300мл", price: 425, cat: "Б/а напитки", course: 1, kw: ["милкшейк ваниль", "милкшейк ванильный", "милкшейк"] },
+      { id: 30192, code: "1381", name: "Милкшейк Клубника", vol: "300мл", price: 425, cat: "Б/а напитки", course: 1, kw: ["милкшейк клубника", "милкшейк клубничный"] },
+      { id: 30193, code: "1383", name: "Милкшейк Сникерс", vol: "300мл", price: 425, cat: "Б/а напитки", course: 1, kw: ["милкшейк сникерс"] },
+      { id: 30194, code: "1384", name: "Милкшейк Шоколад", vol: "300мл", price: 425, cat: "Б/а напитки", course: 1, kw: ["милкшейк шоколад", "милкшейк шоколадный"] },
+      { id: 30195, code: "3785", name: "Волшебный напиток Клуб-кокос (ДМ)", vol: "300мл", price: 225, cat: "Б/а напитки", course: 1, kw: ["волшебный клуб кокос", "волшебный напиток клубника"] },
+      { id: 30196, code: "3784", name: "Волшебный напиток Минд печенье (ДМ)", vol: "300мл", price: 225, cat: "Б/а напитки", course: 1, kw: ["волшебный минд печенье", "волшебный миндаль"] },
+      { id: 30197, code: "3786", name: "Волшебный напиток Шоколад (ДМ)", vol: "300мл", price: 225, cat: "Б/а напитки", course: 1, kw: ["волшебный шоколад"] },
+      { id: 3020, code: "1358", name: "Боржоми 500мл", vol: "500мл", price: 395, cat: "Б/а напитки", course: 1, kw: ["боржоми"] },
+      { id: 3021, code: "4451", name: "Байкал ГАЗ 0,5", vol: "500мл", price: 295, cat: "Б/а напитки", course: 1, kw: ["байкал газ", "вода газ", "минеральная газ"] },
+      { id: 30211, code: "4450", name: "Байкал НЕГАЗ 0,5", vol: "500мл", price: 295, cat: "Б/а напитки", course: 1, kw: ["байкал негаз", "вода без газа", "вода б/г", "минеральная б/г"] },
+      { id: 30212, code: "3354", name: "Бон аква ГАЗ 0,33", vol: "330мл", price: 195, cat: "Б/а напитки", course: 1, kw: ["бон аква газ", "бонаква газ"] },
+      { id: 30213, code: "3355", name: "Бон аква НЕГАЗ 0,33", vol: "330мл", price: 195, cat: "Б/а напитки", course: 1, kw: ["бон аква негаз", "бонаква б/г"] },
+      { id: 30214, code: "2585", name: "Вода (бесплатная/кипяток)", vol: "", price: 0, cat: "Б/а напитки", course: 1, kw: ["вода 0", "стакан воды"] },
+      { id: 3022, code: "", name: "Рич Кола (с сахаром/без сахара)", vol: "330мл", price: 325, cat: "Б/а напитки", course: 1, kw: ["кола", "рич кола"] },
+      { id: 3023, code: "", name: "Рич Тоник", vol: "250мл", price: 325, cat: "Б/а напитки", course: 1, kw: ["тоник", "рич тоник"] },
+      { id: 3024, code: "", name: "Рэд Булл", vol: "250мл", price: 395, cat: "Б/а напитки", course: 1, kw: ["рэд булл", "ред булл", "редбул"] },
+      { id: 3025, code: "1388", name: "Сок ананасовый 250мл", vol: "250мл", price: 195, cat: "Б/а напитки", course: 1, kw: ["сок ананасовый", "ананасовый сок"] },
+      { id: 30251, code: "1389", name: "Сок апельсиновый 250мл", vol: "250мл", price: 195, cat: "Б/а напитки", course: 1, kw: ["сок апельсиновый", "апельсиновый сок"] },
+      { id: 30252, code: "1390", name: "Сок вишневый 250мл", vol: "250мл", price: 195, cat: "Б/а напитки", course: 1, kw: ["сок вишневый", "вишневый сок"] },
+      { id: 30253, code: "1392", name: "Сок томатный 250мл", vol: "250мл", price: 195, cat: "Б/а напитки", course: 1, kw: ["сок томатный", "томатный сок"] },
+      { id: 30254, code: "1393", name: "Сок яблочный 250мл", vol: "250мл", price: 195, cat: "Б/а напитки", course: 1, kw: ["сок яблочный", "яблочный сок", "сок"] },
+      { id: 30255, code: "1387", name: "Морс клюква 250мл", vol: "250мл", price: 195, cat: "Б/а напитки", course: 1, kw: ["морс", "морс клюква"] },
+      { id: 3026, code: "3345", name: "Сок ананасовый 1 л", vol: "1000мл", price: 595, cat: "Б/а напитки", course: 1, kw: ["сок ананасовый литр", "ананасовый 1л"] },
+      { id: 30261, code: "3346", name: "Сок апельсиновый 1 л", vol: "1000мл", price: 595, cat: "Б/а напитки", course: 1, kw: ["сок апельсиновый литр", "апельсиновый 1л"] },
+      { id: 30262, code: "3347", name: "Сок вишневый 1 л", vol: "1000мл", price: 595, cat: "Б/а напитки", course: 1, kw: ["сок вишневый литр", "вишневый 1л"] },
+      { id: 30263, code: "3348", name: "Сок томатный 1 л", vol: "1000мл", price: 595, cat: "Б/а напитки", course: 1, kw: ["сок томатный литр", "томатный 1л"] },
+      { id: 30264, code: "3349", name: "Сок яблочный 1 л", vol: "1000мл", price: 595, cat: "Б/а напитки", course: 1, kw: ["сок яблочный литр", "яблочный 1л", "сок литр"] },
+      { id: 30265, code: "3343", name: "Морс клюква 1 л", vol: "1000мл", price: 595, cat: "Б/а напитки", course: 1, kw: ["морс литр", "морс 1л", "морс кувшин"] },
+      { id: 3027, code: "1398", name: "С.в. Яблоко 250мл", vol: "250мл", price: 375, cat: "Б/а напитки", course: 1, kw: ["фреш яблочный", "яблочный фреш", "св яблоко"] },
+      { id: 3028, code: "1396", name: "С.в. Апельсин 250мл", vol: "250мл", price: 375, cat: "Б/а напитки", course: 1, kw: ["фреш апельсиновый", "апельсиновый фреш", "св апельсин"] },
+      { id: 3029, code: "1394", name: "С.в. Морковь со сливками 250мл", vol: "250мл", price: 375, cat: "Б/а напитки", course: 1, kw: ["фреш морковный", "морковный фреш", "св морковь"] },
+      { id: 3030, code: "1400", name: "С.в. Лимон 100мл", vol: "100мл", price: 295, cat: "Б/а напитки", course: 1, kw: ["фреш лимонный", "лимонный фреш", "св лимон"] },
+
+      // === ЧАЙ И КОФЕ ===
+      { id: 3101, code: "1362", name: "Эспрессо", vol: "30мл", price: 195, cat: "Чай и кофе", course: 1, kw: ["эспрессо"] },
+      { id: 3102, code: "3357", name: "Двойной эспрессо", vol: "60мл", price: 245, cat: "Чай и кофе", course: 1, kw: ["двойной эспрессо"] },
+      { id: 3103, code: "3362", name: "Американо", vol: "150мл", price: 275, cat: "Чай и кофе", course: 1, kw: ["американо"] },
+      { id: 3104, code: "1440", name: "Капучино", vol: "200мл", price: 325, cat: "Чай и кофе", course: 1, kw: ["капучино"] },
+      { id: 3105, code: "1367", name: "Двойной капучино", vol: "400мл", price: 475, cat: "Чай и кофе", course: 1, kw: ["двойной капучино", "большой капучино"] },
+      { id: 3106, code: "1368", name: "Флэт Уайт", vol: "350мл", price: 375, cat: "Чай и кофе", course: 1, kw: ["флэт уайт", "флет уайт"] },
+      { id: 3107, code: "1441", name: "Латте", vol: "250мл", price: 325, cat: "Чай и кофе", course: 1, kw: ["латте"] },
+      { id: 3108, code: "1442", name: "Арахисовый раф", vol: "300мл", price: 395, cat: "Чай и кофе", course: 1, kw: ["арахисовый раф", "раф арахис"] },
+      { id: 31081, code: "1438", name: "Ванильный раф", vol: "300мл", price: 395, cat: "Чай и кофе", course: 1, kw: ["ванильный раф", "раф ваниль", "раф"] },
+      { id: 31082, code: "3358", name: "Лавандовый раф", vol: "300мл", price: 395, cat: "Чай и кофе", course: 1, kw: ["лавандовый раф", "раф лаванда"] },
+      { id: 31083, code: "3356", name: "Раф Соленая карамель", vol: "300мл", price: 395, cat: "Чай и кофе", course: 1, kw: ["раф соленая карамель", "раф карамель"] },
+      { id: 3109, code: "4572", name: "Айс-латте", vol: "220мл", price: 345, cat: "Чай и кофе", course: 1, kw: ["айс латте", "айслатте"] },
+      { id: 3110, code: "4603", name: "Бамбл-кофе", vol: "220мл", price: 345, cat: "Чай и кофе", course: 1, kw: ["бамбл"] },
+      { id: 3111, code: "4602", name: "Эспрессо-тоник", vol: "220мл", price: 345, cat: "Чай и кофе", course: 1, kw: ["эспрессо тоник"] },
+      { id: 3112, code: "1449", name: "Чай Ассам 500мл", vol: "500мл", price: 325, cat: "Чай и кофе", course: 1, kw: ["ассам 500", "ассам", "черный чай"] },
+      { id: 3113, code: "4191", name: "Чай Ассам 1000мл", vol: "1000мл", price: 425, cat: "Чай и кофе", course: 1, kw: ["ассам 1000", "ассам литр"] },
+      { id: 3114, code: "1435", name: "Чай Сенча Сенпай 500мл", vol: "500мл", price: 325, cat: "Чай и кофе", course: 1, kw: ["сенча 500", "сенча", "зеленый чай"] },
+      { id: 3115, code: "4189", name: "Чай Сенча Сенпай 1000мл", vol: "1000мл", price: 425, cat: "Чай и кофе", course: 1, kw: ["сенча 1000", "сенча литр"] },
+      { id: 3116, code: "1373", name: "Чай Эрл Грэй 500мл", vol: "500мл", price: 325, cat: "Чай и кофе", course: 1, kw: ["эрл грэй 500", "эрл грей", "бергамот"] },
+      { id: 3117, code: "1371", name: "Чай Эрл Грэй 1000мл", vol: "1000мл", price: 425, cat: "Чай и кофе", course: 1, kw: ["эрл грэй 1000", "эрл грей литр"] },
+      { id: 3118, code: "1430", name: "Чай Жасминовые жемчужины 500мл", vol: "500мл", price: 325, cat: "Чай и кофе", course: 1, kw: ["жасминовые жемчужины", "жасмин чай"] },
+      { id: 3119, code: "4187", name: "Чай Жасминовые жемчужины 1000мл", vol: "1000мл", price: 425, cat: "Чай и кофе", course: 1, kw: ["жасмин 1000", "жасмин литр"] },
+      { id: 3120, code: "1433", name: "Чай Молочный улун 500мл", vol: "500мл", price: 325, cat: "Чай и кофе", course: 1, kw: ["молочный улун", "улун"] },
+      { id: 3121, code: "4188", name: "Чай Молочный улун 1000мл", vol: "1000мл", price: 425, cat: "Чай и кофе", course: 1, kw: ["улун 1000", "улун литр"] },
+      { id: 3122, code: "1375", name: "Чай с Прованскими травами", vol: "500мл", price: 425, cat: "Чай и кофе", course: 1, kw: ["прованскими травами", "травяной чай"] },
+      { id: 3123, code: "1454", name: "Турецкий чай", vol: "1500мл", price: 525, cat: "Чай и кофе", course: 1, kw: ["турецкий чай"] },
+      { id: 3124, code: "1450", name: "Индийский чай «Массала»", vol: "500мл", price: 525, cat: "Чай и кофе", course: 1, kw: ["массала", "масала"] },
+      { id: 3125, code: "1432", name: "Марокканский чай с мятой", vol: "800мл", price: 525, cat: "Чай и кофе", course: 1, kw: ["марокканский чай", "марокканский"] },
+      { id: 3126, code: "1452", name: "Русский чай", vol: "1500мл", price: 525, cat: "Чай и кофе", course: 1, kw: ["чай по русски", "русский чай", "по русски"] },
+      { id: 3127, code: "1382", name: "Ташкентский чай", vol: "800мл", price: 525, cat: "Чай и кофе", course: 1, kw: ["ташкентский чай"] },
+      { id: 3128, code: "1434", name: "Те Гуань Инь (Императорский Улун)", vol: "1000мл", price: 425, cat: "Чай и кофе", course: 1, kw: ["те гуань инь", "тегуаньинь"] },
+      { id: 3129, code: "1456", name: "Шу Пуэр", vol: "1000мл", price: 425, cat: "Чай и кофе", course: 1, kw: ["шу пуэр", "пуэр"] },
+      { id: 3130, code: "1446", name: "Фруктовый чай Имбирный с пряностями 500мл", vol: "500мл", price: 475, cat: "Чай и кофе", course: 1, kw: ["имбирный чай", "имбирный с пряностями"] },
+      { id: 3131, code: "4184", name: "Фруктовый чай Имбирный с пряностями 1000мл", vol: "1000мл", price: 695, cat: "Чай и кофе", course: 1, kw: ["имбирный 1000", "имбирный литр"] },
+      { id: 3132, code: "1448", name: "Фруктовый чай Облепиховый с мятой 500мл", vol: "500мл", price: 475, cat: "Чай и кофе", course: 1, kw: ["облепиховый чай", "облепиховый с мятой"] },
+      { id: 3133, code: "4185", name: "Фруктовый чай Облепиховый с мятой 1000мл", vol: "1000мл", price: 695, cat: "Чай и кофе", course: 1, kw: ["облепиховый 1000", "облепиховый литр"] },
+      { id: 3134, code: "4177", name: "Фруктовый чай Грушевый с кардамоном 500мл", vol: "500мл", price: 475, cat: "Чай и кофе", course: 1, kw: ["грушевый чай", "грушевый с кардамоном"] },
+      { id: 3135, code: "4178", name: "Фруктовый чай Грушевый с кардамоном 1000мл", vol: "1000мл", price: 695, cat: "Чай и кофе", course: 1, kw: ["грушевый чай 1000", "грушевый чай литр"] },
+      { id: 3136, code: "4182", name: "Фруктовый чай Тропический с амаретто 500мл", vol: "500мл", price: 475, cat: "Чай и кофе", course: 1, kw: ["тропический чай", "тропический с амаретто"] },
+      { id: 3137, code: "4179", name: "Фруктовый чай Тропический с амаретто 1000мл", vol: "1000мл", price: 695, cat: "Чай и кофе", course: 1, kw: ["тропический чай 1000", "тропический чай литр"] },
+      { id: 3138, code: "4183", name: "Фруктовый чай Смородина с гранатом 500мл", vol: "500мл", price: 475, cat: "Чай и кофе", course: 1, kw: ["смородина с гранатом", "чай смородина"] },
+      { id: 3139, code: "4181", name: "Фруктовый чай Смородина с гранатом 1000мл", vol: "1000мл", price: 695, cat: "Чай и кофе", course: 1, kw: ["смородина 1000", "смородина чай литр"] },
+
+      // === ДОБАВКИ И СИРОПЫ (БАР) ===
+      { id: 3601, code: "1401", name: "Имбирь 10г", vol: "10г", price: 65, cat: "Добавки и сиропы", course: 1, kw: ["имбирь добавка"] },
+      { id: 3602, code: "1402", name: "Лаванда 1г", vol: "1г", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["лаванда добавка"] },
+      { id: 3603, code: "3342", name: "Лимон 15г", vol: "15г", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["лимон добавка", "долька лимона"] },
+      { id: 3604, code: "1404", name: "Молоко 50мл", vol: "50мл", price: 65, cat: "Добавки и сиропы", course: 1, kw: ["молоко"] },
+      { id: 3605, code: "1405", name: "Мята 5г", vol: "5г", price: 65, cat: "Добавки и сиропы", course: 1, kw: ["мята добавка"] },
+      { id: 3606, code: "1406", name: "Сливки 30мл", vol: "30мл", price: 65, cat: "Добавки и сиропы", course: 1, kw: ["сливки"] },
+      { id: 3607, code: "1407", name: "Чабрец 2г", vol: "2г", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["чабрец"] },
+      { id: 3608, code: "2583", name: "Топпинг карамельный 20г", vol: "20г", price: 65, cat: "Добавки и сиропы", course: 1, kw: ["топпинг карамель"] },
+      { id: 3609, code: "2584", name: "Топпинг шоколад 20г", vol: "20г", price: 65, cat: "Добавки и сиропы", course: 1, kw: ["топпинг шоколад"] },
+      { id: 3610, code: "4618", name: "Кордиал Манго-маракуйя 20г (доп. к Мохито)", vol: "20г", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["кордиал манго"] },
+      { id: 3611, code: "4617", name: "Сироп клубника 20г (доп. к Мохито)", vol: "20г", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп клубника мохито"] },
+      { id: 3612, code: "1412", name: "Сироп Ваниль 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп ваниль"] },
+      { id: 3613, code: "1413", name: "Сироп Гренадин 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп гренадин"] },
+      { id: 3614, code: "1414", name: "Сироп Груша 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп груша"] },
+      { id: 3615, code: "1415", name: "Сироп Желтый банан 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп банан"] },
+      { id: 3616, code: "1416", name: "Сироп Карамель 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп карамель"] },
+      { id: 3617, code: "1417", name: "Сироп Клубничный 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп клубничный"] },
+      { id: 3618, code: "1418", name: "Сироп Кокос 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп кокос"] },
+      { id: 3619, code: "1419", name: "Сироп Корица 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп корица"] },
+      { id: 3620, code: "1420", name: "Сироп Лесной орех 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп лесной орех"] },
+      { id: 3621, code: "1421", name: "Сироп Лимонный пирог 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп лимонный пирог"] },
+      { id: 3622, code: "1422", name: "Сироп Маракуйя 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп маракуйя"] },
+      { id: 3623, code: "1423", name: "Сироп Медовый 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп медовый"] },
+      { id: 3624, code: "1425", name: "Сироп Миндаль 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп миндаль"] },
+      { id: 3625, code: "1426", name: "Сироп Миндальное печенье 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп миндальное печенье"] },
+      { id: 3626, code: "1427", name: "Сироп Мохито Минт 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп мохито минт"] },
+      { id: 3627, code: "1428", name: "Сироп Острый 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп острый"] },
+      { id: 3628, code: "1429", name: "Сироп Сангрия Микс 20мл", vol: "20мл", price: 45, cat: "Добавки и сиропы", course: 1, kw: ["сироп сангрия"] },
+
+      // === ПИВО ===
+      { id: 3201, code: "3940", name: "Пиво Крушовице светлое 330мл", vol: "330мл", price: 345, cat: "Пиво", course: 1, kw: ["крушовице 0.3", "крушовице 330"] },
+      { id: 3202, code: "3941", name: "Пиво Крушовице светлое 500мл", vol: "500мл", price: 475, cat: "Пиво", course: 1, kw: ["крушовице 0.5", "крушовице 500", "крушовице"] },
+      { id: 3203, code: "3326", name: "Пиво Эдельвейс пшеничное 330мл", vol: "330мл", price: 345, cat: "Пиво", course: 1, kw: ["эдельвейс 0.3", "эдельвейс 330"] },
+      { id: 3204, code: "3325", name: "Пиво Эдельвейс пшеничное 500мл", vol: "500мл", price: 475, cat: "Пиво", course: 1, kw: ["эдельвейс 0.5", "эдельвейс 500", "эдельвейс"] },
+      { id: 3205, code: "1377", name: "Пиво Фирменное светлое 330мл", vol: "330мл", price: 325, cat: "Пиво", course: 1, kw: ["фирменное пиво 0.3", "фирменное 330"] },
+      { id: 3206, code: "1386", name: "Пиво Фирменное светлое 500мл", vol: "500мл", price: 395, cat: "Пиво", course: 1, kw: ["фирменное пиво", "фирменное 0.5"] },
+      { id: 3207, code: "", name: "Пиво Крушовице 0.0 (бут.)", vol: "330мл", price: 325, cat: "Пиво", course: 1, kw: ["крушовице 0", "крушовице 0.0", "безалкогольное пиво"] },
+      { id: 3208, code: "", name: "Пиво Крушовице тёмное (бут.)", vol: "450мл", price: 425, cat: "Пиво", course: 1, kw: ["крушовице темное", "темное пиво"] },
+      { id: 3209, code: "", name: "Пиво Шпатен (бут.)", vol: "450мл", price: 425, cat: "Пиво", course: 1, kw: ["шпатен"] },
+      { id: 3210, code: "", name: "Пиво Францискайнер (бут.)", vol: "450мл", price: 425, cat: "Пиво", course: 1, kw: ["францискайнер"] },
+
+      // === ВИНО ===
+      { id: 3301, code: "3958", name: "Фрескелло Россо (кр. п/сух)", vol: "750мл", price: 2750, cat: "Вино", course: 1, kw: ["фрескелло россо"] },
+      { id: 3302, code: "3881", name: "Алазанская долина красное п/сл", vol: "750мл", price: 2450, cat: "Вино", course: 1, kw: ["алазанская долина красное", "алазанская красная"] },
+      { id: 3303, code: "3882", name: "Киндзмараули (кр. п/сл)", vol: "750мл", price: 2950, cat: "Вино", course: 1, kw: ["киндзмараули"] },
+      { id: 3304, code: "4457", name: "Селлар Селекшн Каберне кр сух", vol: "750мл", price: 2450, cat: "Вино", course: 1, kw: ["селлар каберне", "каберне совиньон"] },
+      { id: 3305, code: "4458", name: "Нувиана Каберне кр сух", vol: "750мл", price: 2750, cat: "Вино", course: 1, kw: ["нувиана красное", "нувиана каберне", "темпранильо"] },
+      { id: 3306, code: "4459", name: "Рондоне Кьянти (кр. сух)", vol: "750мл", price: 3750, cat: "Вино", course: 1, kw: ["кьянти", "рондоне"] },
+      { id: 3307, code: "3338", name: "Эспирит де Чили Шираз 150мл", vol: "150мл", price: 495, cat: "Вино", course: 1, kw: ["шираз 150", "шираз бокал", "шираз"] },
+      { id: 3308, code: "3337", name: "Эспирит де Чили Шираз 750мл", vol: "750мл", price: 2250, cat: "Вино", course: 1, kw: ["шираз бутылка", "шираз 750"] },
+      { id: 3309, code: "3890", name: "Домашнее красное п/сл 150мл", vol: "150мл", price: 345, cat: "Вино", course: 1, kw: ["домашнее красное п/сл", "домашнее красное"] },
+      { id: 33091, code: "3889", name: "Домашнее красное сух 150мл", vol: "150мл", price: 345, cat: "Вино", course: 1, kw: ["домашнее красное сухое", "домашнее сух кр"] },
+      { id: 3310, code: "3885", name: "Домашнее красное п/сл 1000мл", vol: "1000мл", price: 1950, cat: "Вино", course: 1, kw: ["домашнее красное п/сл литр", "домашнее красное литр"] },
+      { id: 33101, code: "3884", name: "Домашнее красное сух 1000мл", vol: "1000мл", price: 1950, cat: "Вино", course: 1, kw: ["домашнее красное сух литр"] },
+      { id: 3311, code: "3956", name: "Фрескелло Бьянко (бел. п/сух)", vol: "750мл", price: 2750, cat: "Вино", course: 1, kw: ["фрескелло бьянко"] },
+      { id: 3312, code: "3876", name: "Алазанская долина белое п/сл", vol: "750мл", price: 2450, cat: "Вино", course: 1, kw: ["алазанская долина белое", "алазанская белая"] },
+      { id: 3313, code: "3875", name: "Цинандали (бел. сух)", vol: "750мл", price: 2750, cat: "Вино", course: 1, kw: ["цинандали"] },
+      { id: 3314, code: "4454", name: "Селлар Селекшн Совиньон бел сух", vol: "750мл", price: 2450, cat: "Вино", course: 1, kw: ["селлар совиньон"] },
+      { id: 3315, code: "4455", name: "Нувиана Шардоне (бел. сух)", vol: "750мл", price: 2750, cat: "Вино", course: 1, kw: ["нувиана шардоне", "шардоне"] },
+      { id: 3316, code: "", name: "Санвиджилио Пино Гриджио", vol: "750мл", price: 3750, cat: "Вино", course: 1, kw: ["пино гриджио", "санвиджилио"] },
+      { id: 3317, code: "3452", name: "Эспирит де Чили Совиньон Блан 150мл", vol: "150мл", price: 495, cat: "Вино", course: 1, kw: ["совиньон блан 150", "совиньон бокал", "совиньон блан"] },
+      { id: 3318, code: "3451", name: "Эспирит де Чили Совиньон Блан 750мл", vol: "750мл", price: 2250, cat: "Вино", course: 1, kw: ["совиньон блан 750", "совиньон бутылка"] },
+      { id: 3319, code: "3879", name: "Домашнее белое п/сл 150мл", vol: "150мл", price: 345, cat: "Вино", course: 1, kw: ["домашнее белое п/сл", "домашнее белое"] },
+      { id: 33191, code: "3880", name: "Домашнее белое сух 150мл", vol: "150мл", price: 345, cat: "Вино", course: 1, kw: ["домашнее белое сухое", "домашнее бел сух"] },
+      { id: 3320, code: "3878", name: "Домашнее белое п/сл 1000мл", vol: "1000мл", price: 1950, cat: "Вино", course: 1, kw: ["домашнее белое п/сл литр", "домашнее белое литр"] },
+      { id: 33201, code: "3877", name: "Домашнее белое сух 1000мл", vol: "1000мл", price: 1950, cat: "Вино", course: 1, kw: ["домашнее белое сух литр"] },
+      { id: 3321, code: "1472", name: "Ламбруско бел (игристое)", vol: "750мл", price: 2750, cat: "Вино", course: 1, kw: ["ламбруско"] },
+      { id: 3322, code: "4021", name: "Асти Мартини (игристое)", vol: "750мл", price: 4250, cat: "Вино", course: 1, kw: ["мартини асти", "асти"] },
+      { id: 3323, code: "2755", name: "Просекко (игристое)", vol: "750мл", price: 3950, cat: "Вино", course: 1, kw: ["просекко", "просеко"] },
+      { id: 3324, code: "4196", name: "Лев Голицын п/сл 200мл", vol: "200мл", price: 475, cat: "Вино", course: 1, kw: ["лев голицын п/сл", "голицын полусладкое", "лев голицын"] },
+      { id: 33241, code: "3874", name: "Лев Голицын сух 200мл", vol: "200мл", price: 475, cat: "Вино", course: 1, kw: ["лев голицын сухое", "голицын сух"] },
+      { id: 3325, code: "", name: "Фрескелло Розато (розовое)", vol: "750мл", price: 2750, cat: "Вино", course: 1, kw: ["фрескелло розато", "розато"] },
+      { id: 3326, code: "1397", name: "Вино Гранатовое 150мл", vol: "150мл", price: 395, cat: "Вино", course: 1, kw: ["гранатовое вино", "гранатовое 150"] },
+      { id: 33261, code: "1399", name: "Вино Ежевичное 150мл", vol: "150мл", price: 395, cat: "Вино", course: 1, kw: ["ежевичное вино", "ежевичное 150"] },
+      { id: 3327, code: "1403", name: "Вино Гранатовое 750мл", vol: "750мл", price: 1950, cat: "Вино", course: 1, kw: ["гранатовое вино бутылка", "гранатовое 750"] },
+      { id: 33271, code: "1409", name: "Вино Ежевичное 750мл", vol: "750мл", price: 1950, cat: "Вино", course: 1, kw: ["ежевичное вино бутылка", "ежевичное 750"] },
+
+      // === КРЕПКИЙ АЛКОГОЛЬ И ВЕРМУТЫ ===
+      { id: 3401, code: "3393", name: "Водка Онегин 40мл", vol: "40мл", price: 425, cat: "Крепкий алкоголь", course: 1, kw: ["онегин"] },
+      { id: 3402, code: "3394", name: "Водка Онегин 500мл", vol: "500мл", price: 4250, cat: "Крепкий алкоголь", course: 1, kw: ["онегин 500", "онегин бутылка"] },
+      { id: 3403, code: "1514", name: "Водка Белуга Нобл 40мл", vol: "40мл", price: 375, cat: "Крепкий алкоголь", course: 1, kw: ["белуга"] },
+      { id: 3404, code: "3395", name: "Водка Белуга Нобл 500мл", vol: "500мл", price: 3750, cat: "Крепкий алкоголь", course: 1, kw: ["белуга 500", "белуга бутылка"] },
+      { id: 3405, code: "", name: "Водка Мамонт 40мл", vol: "40мл", price: 345, cat: "Крепкий алкоголь", course: 1, kw: ["мамонт"] },
+      { id: 3406, code: "", name: "Водка Мамонт 500мл", vol: "500мл", price: 3450, cat: "Крепкий алкоголь", course: 1, kw: ["мамонт 500", "мамонт бутылка"] },
+      { id: 3407, code: "3860", name: "Водка Беленькая 40мл", vol: "40мл", price: 195, cat: "Крепкий алкоголь", course: 1, kw: ["беленькая"] },
+      { id: 3408, code: "3863", name: "Водка Беленькая 500мл", vol: "500мл", price: 1950, cat: "Крепкий алкоголь", course: 1, kw: ["беленькая 500", "беленькая бутылка"] },
+      { id: 3409, code: "3859", name: "Водка Архангельская 40мл", vol: "40мл", price: 225, cat: "Крепкий алкоголь", course: 1, kw: ["архангельская"] },
+      { id: 3410, code: "3862", name: "Водка Архангельская 500мл", vol: "500мл", price: 2250, cat: "Крепкий алкоголь", course: 1, kw: ["архангельская 500", "архангельская бутылка"] },
+      { id: 3411, code: "3998", name: "Водка Царская Оригинальная 40мл", vol: "40мл", price: 245, cat: "Крепкий алкоголь", course: 1, kw: ["царская оригинальная", "царская"] },
+      { id: 3412, code: "3999", name: "Водка Царская Оригинальная 500мл", vol: "500мл", price: 2450, cat: "Крепкий алкоголь", course: 1, kw: ["царская 500", "царская бутылка"] },
+      { id: 3413, code: "4000", name: "Водка Царская Груша 40мл", vol: "40мл", price: 295, cat: "Крепкий алкоголь", course: 1, kw: ["царская груша"] },
+      { id: 34131, code: "4002", name: "Водка Царская Смородина 40мл", vol: "40мл", price: 295, cat: "Крепкий алкоголь", course: 1, kw: ["царская смородина"] },
+      { id: 34132, code: "4001", name: "Водка Царская Цитрон 40мл", vol: "40мл", price: 295, cat: "Крепкий алкоголь", course: 1, kw: ["царская цитрон"] },
+      { id: 3414, code: "4004", name: "Коньяк Руле ВС", vol: "40мл", price: 545, cat: "Крепкий алкоголь", course: 1, kw: ["руле вс"] },
+      { id: 3415, code: "4005", name: "Коньяк Руле ВСОП", vol: "40мл", price: 625, cat: "Крепкий алкоголь", course: 1, kw: ["руле всоп"] },
+      { id: 3416, code: "4006", name: "Коньяк Ной 3 года", vol: "40мл", price: 345, cat: "Крепкий алкоголь", course: 1, kw: ["ной 3"] },
+      { id: 3417, code: "4007", name: "Коньяк Ной 5 лет", vol: "40мл", price: 375, cat: "Крепкий алкоголь", course: 1, kw: ["ной 5", "ной"] },
+      { id: 3418, code: "3944", name: "Коньяк Лезгинка 3 года", vol: "40мл", price: 295, cat: "Крепкий алкоголь", course: 1, kw: ["лезгинка 3"] },
+      { id: 3419, code: "3945", name: "Коньяк Лезгинка 5 лет", vol: "40мл", price: 325, cat: "Крепкий алкоголь", course: 1, kw: ["лезгинка 5", "лезгинка"] },
+      { id: 3420, code: "3946", name: "Коньяк Лезгинка КВ", vol: "40мл", price: 375, cat: "Крепкий алкоголь", course: 1, kw: ["лезгинка кв"] },
+      { id: 3421, code: "1549", name: "Виски Джемесон", vol: "40мл", price: 495, cat: "Крепкий алкоголь", course: 1, kw: ["джемесон", "jameson"] },
+      { id: 3422, code: "1544", name: "Виски Баллантайнс Файнест", vol: "40мл", price: 475, cat: "Крепкий алкоголь", course: 1, kw: ["баллантайнс", "баллантайс"] },
+      { id: 3423, code: "4009", name: "Виски Вильям Лоусонс", vol: "40мл", price: 345, cat: "Крепкий алкоголь", course: 1, kw: ["вильям лоусонс", "лоусонс"] },
+      { id: 3424, code: "4014", name: "Виски Дюарс Уайт Лэйбл", vol: "40мл", price: 395, cat: "Крепкий алкоголь", course: 1, kw: ["дюарс"] },
+      { id: 3425, code: "3955", name: "Виски Джим Бим", vol: "40мл", price: 475, cat: "Крепкий алкоголь", course: 1, kw: ["джим бим"] },
+      { id: 3426, code: "1545", name: "Виски Гленливет 12 лет", vol: "40мл", price: 725, cat: "Крепкий алкоголь", course: 1, kw: ["гленливет"] },
+      { id: 3427, code: "2883", name: "Чача Платиновая 40мл", vol: "40мл", price: 325, cat: "Крепкий алкоголь", course: 1, kw: ["чача платиновая", "чача"] },
+      { id: 34271, code: "3416", name: "Чача Золотая 40мл", vol: "40мл", price: 325, cat: "Крепкий алкоголь", course: 1, kw: ["чача золотая"] },
+      { id: 34272, code: "1561", name: "Трипл Сек 40мл", vol: "40мл", price: 325, cat: "Крепкий алкоголь", course: 1, kw: ["трипл сек"] },
+      { id: 3428, code: "4460", name: "Ром Оакхарт", vol: "40мл", price: 375, cat: "Крепкий алкоголь", course: 1, kw: ["оакхарт"] },
+      { id: 3429, code: "1562", name: "Ром Гавана Клуб 3 года", vol: "40мл", price: 395, cat: "Крепкий алкоголь", course: 1, kw: ["гавана клуб 3", "гавана"] },
+      { id: 3430, code: "1563", name: "Ром Гавана Клуб Аньехо 7 лет", vol: "40мл", price: 425, cat: "Крепкий алкоголь", course: 1, kw: ["гавана клуб 7", "аньехо"] },
+      { id: 3431, code: "1567", name: "Текила Ольмека Бланко", vol: "40мл", price: 445, cat: "Крепкий алкоголь", course: 1, kw: ["ольмека бланко", "текила бланко", "текила"] },
+      { id: 3432, code: "1568", name: "Текила Ольмека Голд", vol: "40мл", price: 495, cat: "Крепкий алкоголь", course: 1, kw: ["ольмека голд", "текила голд"] },
+      { id: 3433, code: "3997", name: "Джин Барристер", vol: "40мл", price: 325, cat: "Крепкий алкоголь", course: 1, kw: ["барристер", "джин"] },
+      { id: 3434, code: "4499", name: "Джин Босфорд", vol: "40мл", price: 395, cat: "Крепкий алкоголь", course: 1, kw: ["босфорд"] },
+      { id: 3435, code: "1533", name: "Абсент", vol: "40мл", price: 375, cat: "Крепкий алкоголь", course: 1, kw: ["абсент"] },
+      { id: 3436, code: "1536", name: "Ягермастер", vol: "40мл", price: 395, cat: "Крепкий алкоголь", course: 1, kw: ["ягермастер", "ягер"] },
+      { id: 3437, code: "3376", name: "Мартини Бьянка 100мл", vol: "100мл", price: 495, cat: "Крепкий алкоголь", course: 1, kw: ["мартини бьянко", "мартини бьянка", "мартини"] },
+      { id: 34371, code: "3377", name: "Мартини Россо 100мл", vol: "100мл", price: 495, cat: "Крепкий алкоголь", course: 1, kw: ["мартини россо"] },
+      { id: 34372, code: "3379", name: "Мартини Фиеро 100мл", vol: "100мл", price: 495, cat: "Крепкий алкоголь", course: 1, kw: ["мартини фиеро"] },
+
+      // === КОКТЕЙЛИ И НАСТОЙКИ ===
+      { id: 3501, code: "3901", name: "Глинтвейн на белом вине", vol: "200мл", price: 425, cat: "Коктейли и настойки", course: 1, kw: ["глинтвейн белый", "глинтвейн на белом"] },
+      { id: 35011, code: "3902", name: "Глинтвейн на красном вине", vol: "200мл", price: 425, cat: "Коктейли и настойки", course: 1, kw: ["глинтвейн красный", "глинтвейн на красном", "глинтвейн"] },
+      { id: 3502, code: "1496", name: "Лонг Айленд", vol: "250мл", price: 575, cat: "Коктейли и настойки", course: 1, kw: ["лонг айленд", "лонг"] },
+      { id: 3503, code: "1494", name: "Зеленая фея", vol: "370мл", price: 695, cat: "Коктейли и настойки", course: 1, kw: ["зеленая фея", "фея"] },
+      { id: 3504, code: "1507", name: "Коктейль Мохито", vol: "220мл", price: 575, cat: "Коктейли и настойки", course: 1, kw: ["мохито"] },
+      { id: 3505, code: "1508", name: "Коктейль Пинья Колада", vol: "220мл", price: 595, cat: "Коктейли и настойки", course: 1, kw: ["пинья колада"] },
+      { id: 3506, code: "1503", name: "Голубые Гавайи", vol: "220мл", price: 525, cat: "Коктейли и настойки", course: 1, kw: ["голубые гавайи", "гавайи"] },
+      { id: 3507, code: "3369", name: "Ураган", vol: "160мл", price: 525, cat: "Коктейли и настойки", course: 1, kw: ["ураган"] },
+      { id: 3508, code: "1437", name: "Коктейль Май-Тай", vol: "200мл", price: 545, cat: "Коктейли и настойки", course: 1, kw: ["май тай"] },
+      { id: 3509, code: "2905", name: "Мартини Фиеро-тоник", vol: "150мл", price: 525, cat: "Коктейли и настойки", course: 1, kw: ["фиеро тоник", "мартини тоник"] },
+      { id: 3510, code: "3367", name: "Апероль Спритц", vol: "150мл", price: 545, cat: "Коктейли и настойки", course: 1, kw: ["апероль", "спритц"] },
+      { id: 3511, code: "4502", name: "Джин-тоник", vol: "150мл", price: 475, cat: "Коктейли и настойки", course: 1, kw: ["джин тоник"] },
+      { id: 3512, code: "1410", name: "Негрони", vol: "90мл", price: 545, cat: "Коктейли и настойки", course: 1, kw: ["негрони"] },
+      { id: 3513, code: "4504", name: "Гранатовый Россо", vol: "250мл", price: 595, cat: "Коктейли и настойки", course: 1, kw: ["гранатовый россо"] },
+      { id: 3514, code: "1411", name: "Грушевый сорбет", vol: "190мл", price: 575, cat: "Коктейли и настойки", course: 1, kw: ["грушевый сорбет"] },
+      { id: 3515, code: "", name: "Настойка Черносмородиновка 40мл", vol: "40мл", price: 245, cat: "Коктейли и настойки", course: 1, kw: ["черносмородиновка", "смородиновка"] },
+      { id: 3516, code: "", name: "Настойка Черносмородиновка 500мл", vol: "500мл", price: 2475, cat: "Коктейли и настойки", course: 1, kw: ["черносмородиновка 500"] },
+      { id: 3517, code: "", name: "Настойка Клюковка 40мл", vol: "40мл", price: 245, cat: "Коктейли и настойки", course: 1, kw: ["клюковка"] },
+      { id: 3518, code: "", name: "Настойка Клюковка 500мл", vol: "500мл", price: 2475, cat: "Коктейли и настойки", course: 1, kw: ["клюковка 500"] },
+      { id: 3519, code: "", name: "Настойка Облепиховка 40мл", vol: "40мл", price: 245, cat: "Коктейли и настойки", course: 1, kw: ["облепиховка"] },
+      { id: 3520, code: "", name: "Настойка Облепиховка 500мл", vol: "500мл", price: 2475, cat: "Коктейли и настойки", course: 1, kw: ["облепиховка 500"] },
+      { id: 3521, code: "", name: "Настойка Маракуйевка 40мл", vol: "40мл", price: 245, cat: "Коктейли и настойки", course: 1, kw: ["маракуйевка"] },
+      { id: 3522, code: "", name: "Настойка Маракуйевка 500мл", vol: "500мл", price: 2475, cat: "Коктейли и настойки", course: 1, kw: ["маракуйевка 500"] },
+      { id: 3523, code: "", name: "Настойка Малиновка 40мл", vol: "40мл", price: 245, cat: "Коктейли и настойки", course: 1, kw: ["малиновка"] },
+      { id: 3524, code: "", name: "Настойка Малиновка 500мл", vol: "500мл", price: 2475, cat: "Коктейли и настойки", course: 1, kw: ["малиновка 500"] },
+      { id: 3525, code: "", name: "Настойка Вишневая 40мл", vol: "40мл", price: 245, cat: "Коктейли и настойки", course: 1, kw: ["вишневая настойка", "вишневка"] },
+      { id: 3526, code: "", name: "Настойка Вишневая 500мл", vol: "500мл", price: 2475, cat: "Коктейли и настойки", course: 1, kw: ["вишневая 500"] },
+      { id: 3527, code: "", name: "Настойка Лимончелло 40мл", vol: "40мл", price: 245, cat: "Коктейли и настойки", course: 1, kw: ["лимончелло"] },
+      { id: 3528, code: "", name: "Настойка Лимончелло 500мл", vol: "500мл", price: 2475, cat: "Коктейли и настойки", course: 1, kw: ["лимончелло 500"] },
+      { id: 3529, code: "", name: "Сет настоек из трёх", vol: "120мл", price: 645, cat: "Коктейли и настойки", course: 1, kw: ["сет настоек", "сет из трех"] }
+    ];
+
+    const CATEGORIES = ["Все", ...Array.from(new Set(MENU_CATALOG.map(i => i.cat)))];
+
+    function createDefaultTables() {
+      return {
+        "1": { guests: [{ id: 1, items: [] }] },
+        "2": { guests: [{ id: 1, items: [] }] },
+        "3": { guests: [{ id: 1, items: [] }] },
+        "4": { guests: [{ id: 1, items: [] }] },
+        "5": { guests: [{ id: 1, items: [] }] },
+        "VIP": { guests: [{ id: 1, items: [] }] }
+      };
+    }
+
+    let tablesState = createDefaultTables();
+    let currentTable = "1";
+    let activeGuestIndex = 0;
+    let activeCategory = "Все";
+    let lastUndoSnapshot = null;
+    let toastTimer = null;
+    let checkedKeeperSteps = new Set();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.tablesState && typeof parsed.tablesState === 'object') {
+          tablesState = parsed.tablesState;
+          if (parsed.currentTable && tablesState[parsed.currentTable]) {
+            currentTable = parsed.currentTable;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ tablesState, currentTable }));
+      } catch (e) {}
+    }
+
+    function showToast(message, canUndo = false) {
+      const toastEl = document.getElementById('toastEl');
+      const toastText = document.getElementById('toastText');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      toastText.textContent = message;
+      undoBtn.style.display = canUndo && lastUndoSnapshot ? 'inline-block' : 'none';
+      toastEl.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('visible');
+      }, canUndo ? 5500 : 2800);
+    }
+
+    function getCatalogCode(item) {
+      if (item.code) return item.code;
+      const found = MENU_CATALOG.find(m => m.id === item.id);
+      return found && found.code ? found.code : "";
+    }
+
+    function getTableTotal(tableId) {
+      const tbl = tablesState[tableId];
+      if (!tbl) return 0;
+      return tbl.guests.reduce((acc, g) => acc + g.items.reduce((sum, it) => sum + (it.price * it.qty), 0), 0);
+    }
+
+    function getTableItemsCount(tableId) {
+      const tbl = tablesState[tableId];
+      if (!tbl) return 0;
+      return tbl.guests.reduce((acc, g) => acc + g.items.reduce((s, it) => s + it.qty, 0), 0);
+    }
+
+    function renderTablesBar() {
+      const container = document.getElementById('tablesContainer');
+      container.innerHTML = Object.keys(tablesState).map(t => {
+        const sum = getTableTotal(t);
+        const count = getTableItemsCount(t);
+        const isActive = t === currentTable ? 'active' : '';
+        const hasItems = count > 0 ? 'has-items' : '';
+        return `
+          <button type="button" class="table-btn ${isActive} ${hasItems}" data-table="${escapeAttr(t)}">
+            <span>Стол ${escapeHtml(t)}</span>
+            <span class="table-total">${sum > 0 ? sum + ' ₽' : (count > 0 ? count + ' поз.' : '—')}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCurrentTable() {
+      const container = document.getElementById('guestsContainer');
+      const tableData = tablesState[currentTable];
+      if (!tableData) return;
+
+      document.getElementById('dockTableTitle').textContent = `Стол №${currentTable}`;
+      document.getElementById('dockTotalSum').textContent = `${getTableTotal(currentTable)} ₽`;
+
+      container.innerHTML = tableData.guests.map((guest, idx) => {
+        const guestItemsSum = guest.items.reduce((s, it) => s + (it.price * it.qty), 0);
+        return `
+          <div class="guest-card">
+            <div class="guest-header">
+              <div class="guest-title-wrap">
+                <span class="guest-title">Гость #${idx + 1}</span>
+                <span class="guest-sum">${guestItemsSum} ₽</span>
+              </div>
+              <div class="guest-header-btns">
+                ${tableData.guests.length > 1 ? `<button type="button" class="btn-remove-guest" data-action="remove-guest" data-guest="${idx}" title="Удалить гостя">✕</button>` : ''}
+                <button type="button" class="btn-add-item" data-action="open-menu" data-guest="${idx}">+ Позиция</button>
+              </div>
+            </div>
+            <div class="guest-items">
+              ${guest.items.length === 0 ? '<div style="font-size:0.78rem; color:var(--text-muted); padding:6px 0;">Нет позиций — добавьте из меню или вставьте из заметок</div>' : ''}
+              ${guest.items.map((item, iIdx) => {
+                const code = getCatalogCode(item);
+                return `
+                  <div class="order-item">
+                    <div class="item-info">
+                      <div class="item-name-row">
+                        <span class="item-name">${escapeHtml(item.name)}</span>
+                        ${code
+                          ? `<span class="keeper-code-pill">#${escapeHtml(code)}</span>`
+                          : `<span class="keeper-code-pill missing">без кода</span>`}
+                      </div>
+                      ${item.comment ? `<span class="item-comment">↳ ${escapeHtml(item.comment)}</span>` : ''}
+                      <span class="item-meta">
+                        <button type="button" class="course-tag" data-action="toggle-course" data-guest="${idx}" data-item="${iIdx}" title="Сменить курс">${item.course} курс</button>
+                        ${item.isCustom ? '<span class="custom-tag">Из заметки</span>' : ''}
+                        <span>${item.price > 0 ? item.price + ' ₽' : 'Цена не указана'}</span>
+                      </span>
+                    </div>
+                    <div class="item-actions">
+                      <button type="button" class="btn-action-sm" data-action="qty-dec" data-guest="${idx}" data-item="${iIdx}">−</button>
+                      <span style="font-size:0.86rem; font-weight:600; min-width: 18px; text-align:center;">${item.qty}</span>
+                      <button type="button" class="btn-action-sm" data-action="qty-inc" data-guest="${idx}" data-item="${iIdx}">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryPills() {
+      const wrap = document.getElementById('categoryPills');
+      wrap.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="cat-pill ${cat === activeCategory ? 'active' : ''}" data-cat="${escapeAttr(cat)}">${escapeHtml(cat)}</button>
+      `).join('');
+    }
+
+    function renderMenuCatalog() {
+      const grid = document.getElementById('menuItemsGrid');
+      const q = normalizeText(document.getElementById('modalMenuSearch').value || '');
+      const filtered = MENU_CATALOG.filter(item => {
+        const catOk = activeCategory === "Все" || item.cat === activeCategory;
+        if (!catOk) return false;
+        if (!q) return true;
+        return normalizeText(item.name).includes(q)
+          || normalizeText(item.cat).includes(q)
+          || (item.code && item.code.includes(q))
+          || item.kw.some(k => k.includes(q) || q.includes(k));
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; font-size:0.82rem; color:var(--text-muted); padding:10px;">Ничего не найдено</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <button type="button" class="menu-card" data-menu-id="${item.id}">
+          <div class="menu-card-top">
+            <span class="menu-card-cat">${escapeHtml(item.cat)}</span>
+            ${item.code ? `<span class="keeper-code-pill">#${escapeHtml(item.code)}</span>` : ''}
+          </div>
+          <span class="menu-card-title">${escapeHtml(item.name)}</span>
+          <div class="menu-card-bottom">
+            <span class="menu-card-price">${item.price} ₽</span>
+            <span class="menu-card-vol">${escapeHtml(item.vol || '')}</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function addItemToGuest(guestIdx, menuItem, qty = 1, comment = '', courseOverride = null) {
+      const table = tablesState[currentTable];
+      if (!table.guests[guestIdx]) {
+        table.guests[guestIdx] = { id: Date.now() + guestIdx, items: [] };
+      }
+      const guest = table.guests[guestIdx];
+      const course = courseOverride || menuItem.course || 1;
+      const exist = guest.items.find(i =>
+        i.id === menuItem.id &&
+        i.name === menuItem.name &&
+        (i.comment || '') === (comment || '') &&
+        i.course === course
+      );
+
+      if (exist) {
+        exist.qty += qty;
+      } else {
+        guest.items.push({
+          id: menuItem.id,
+          code: menuItem.code || '',
+          name: menuItem.name,
+          price: menuItem.price || 0,
+          course,
+          qty,
+          comment: comment || '',
+          isCustom: Boolean(menuItem.isCustom)
+        });
+      }
+    }
+
+    /* ============================================================
+       ПАРСЕР ЗАМЕТОК (АВТОПЕРЕНОС ТЕКСТА В СТРУКТУРУ ЗАКАЗА)
+       ============================================================ */
+    function normalizeText(str) {
+      return str.toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}\s.]/gu, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function matchMenuItem(rawName) {
+      const norm = normalizeText(rawName);
+      if (!norm) return null;
+      const tokens = norm.split(' ').filter(t => t.length >= 2);
+      if (tokens.length === 0) return null;
+
+      let bestItem = null;
+      let bestScore = 0;
+
+      for (const item of MENU_CATALOG) {
+        const itemNorm = normalizeText(item.name);
+        let score = 0;
+
+        if (item.code && norm === item.code.toLowerCase()) {
+          return item;
+        }
+        if (itemNorm === norm) {
+          score += 120;
+        } else if (itemNorm.includes(norm) && norm.length >= 4) {
+          score += 68;
+        } else if (norm.includes(itemNorm) && itemNorm.length >= 4) {
+          score += 65;
+        }
+
+        for (const kw of item.kw) {
+          const kwNorm = normalizeText(kw);
+          if (norm === kwNorm) {
+            score += 95;
+          } else if (norm.includes(kwNorm)) {
+            score += 42 + Math.min(kwNorm.length, 15);
+          } else if (kwNorm.includes(norm) && norm.length >= 4) {
+            score += 32;
+          }
+        }
+
+        const itemWords = itemNorm.split(' ').filter(w => w.length >= 3);
+        let matchedWords = 0;
+        for (const tok of tokens) {
+          for (const iw of itemWords) {
+            if (iw === tok) {
+              score += 24;
+              matchedWords++;
+              break;
+            } else if (tok.length >= 4 && (iw.startsWith(tok) || tok.startsWith(iw))) {
+              score += 16;
+              matchedWords++;
+              break;
+            }
+          }
+        }
+        if (matchedWords >= 2) score += 15;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestItem = item;
+        }
+      }
+
+      return bestScore >= 32 ? bestItem : null;
+    }
+
+    function parseNotesOrder(rawText, fallbackTable) {
+      const lines = rawText
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      let targetTable = fallbackTable;
+      let tableDetected = false;
+      const guests = [{ items: [] }];
+      let currentGuestIdx = 0;
+
+      for (let rawLine of lines) {
+        let line = rawLine.replace(/^[\-\–\—•*]+\s*/, '').trim();
+        if (!line) continue;
+
+        const tableMatch = line.match(/^(?:стол|ст\.?|table)\s*№?\s*([a-zа-я0-9]+)\s*:?$/i)
+          || line.match(/^№\s*(\d+)\s*(?:стол)?\s*:?$/i)
+          || line.match(/^(\d+)\s*стол\s*:?$/i)
+          || line.match(/^(vip|вип)\s*(?:стол)?\s*:?$/i);
+        if (tableMatch) {
+          let tbl = tableMatch[1].toUpperCase();
+          if (tbl === 'ВИП') tbl = 'VIP';
+          targetTable = tbl;
+          tableDetected = true;
+          continue;
+        }
+
+        const guestMatch = line.match(/^(?:гость|г\.?|guest)\s*#?№?\s*(\d+)\s*:?\s*(.*)$/i)
+          || line.match(/^(\d+)\s*(?:-й|й)?\s*гость\s*:?\s*(.*)$/i);
+        if (guestMatch) {
+          const gNum = Math.max(1, parseInt(guestMatch[1], 10));
+          currentGuestIdx = gNum - 1;
+          while (guests.length <= currentGuestIdx) {
+            guests.push({ items: [] });
+          }
+          const remainder = (guestMatch[2] || '').trim();
+          if (!remainder) continue;
+          line = remainder;
+        }
+
+        let comments = [];
+        line = line.replace(/\(([^)]+)\)/g, (_, inner) => {
+          const clean = inner.trim();
+          if (clean && !/^\d+\s*шт\.?$/i.test(clean)) {
+            comments.push(clean);
+          }
+          return ' ';
+        });
+
+        let courseOverride = null;
+        line = line.replace(/(?:^|[\s,])([123])\s*(?:-?й\s*)?курс(?:ом)?(?=$|[\s,.])/gi, (_, c) => {
+          courseOverride = parseInt(c, 10);
+          return ' ';
+        });
+        if (!courseOverride && /втор(?:ым|ой)\s*курс/i.test(line)) {
+          courseOverride = 2;
+          line = line.replace(/втор(?:ым|ой)\s*курс\S*/gi, ' ');
+        }
+
+        let explicitPrice = null;
+        line = line.replace(/(?:^|\s)(\d{2,5})\s*(?:₽|руб\.?|р\.?)(?=$|[\s,])/i, (_, p) => {
+          explicitPrice = parseInt(p, 10);
+          return ' ';
+        });
+
+        let qty = 1;
+        // Защищаем объёмы (0.5, 0.33, 250мл, 500мл, 750мл, 1000мл) и возраст (3 года, 5 лет, 12 лет)
+        const protectedLine = line
+          .replace(/\b0[.,]\d+\b/g, '__VOL__')
+          .replace(/\b(?:40|100|150|200|250|300|330|450|500|750|1000)\s*(?:мл)?\b/gi, '__VOL__')
+          .replace(/\b(?:3|5|7|12)\s*(?:года|лет)\b/gi, '__AGE__');
+
+        const qtyPatterns = [
+          /(?:^|\s)[xх×*]\s*(\d{1,2})(?=$|[\s,])/i,
+          /(?:^|\s)(\d{1,2})\s*[xх×*](?=$|[\s,])/i,
+          /(?:^|\s)(\d{1,2})\s*шт\.?(?=$|[\s,])/i,
+          /^(\d{1,2})\s+(?=[а-яa-z])/i,
+          /(?:[\s\-–—]+)(\d{1,2})\s*$/
+        ];
+
+        for (const rx of qtyPatterns) {
+          const m = protectedLine.match(rx);
+          if (m) {
+            const parsedQ = parseInt(m[1], 10);
+            if (parsedQ >= 1 && parsedQ <= 50) {
+              qty = parsedQ;
+              line = line.replace(rx, ' ');
+              break;
+            }
+          }
+        }
+
+        const cleanName = line.replace(/^[\s,.;:\-–—]+|[\s,.;:\-–—]+$/g, '').replace(/\s+/g, ' ');
+        if (!cleanName) continue;
+
+        const matchedMenu = matchMenuItem(cleanName);
+        if (matchedMenu) {
+          guests[currentGuestIdx].items.push({
+            id: matchedMenu.id,
+            code: matchedMenu.code || '',
+            name: matchedMenu.name,
+            price: explicitPrice !== null ? explicitPrice : matchedMenu.price,
+            course: courseOverride || matchedMenu.course,
+            qty,
+            comment: comments.join(', '),
+            isCustom: false
+          });
+        } else {
+          const formattedCustom = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
+          guests[currentGuestIdx].items.push({
+            id: 'custom_' + normalizeText(cleanName).replace(/\s+/g, '_'),
+            code: '',
+            name: formattedCustom,
+            price: explicitPrice !== null ? explicitPrice : 0,
+            course: courseOverride || 1,
+            qty,
+            comment: comments.join(', '),
+            isCustom: true
+          });
+        }
+      }
+
+      const nonEmptyGuests = guests.filter(g => g.items.length > 0);
+      const totalItems = nonEmptyGuests.reduce((acc, g) => acc + g.items.reduce((s, i) => s + i.qty, 0), 0);
+
+      return { targetTable, tableDetected, guests: nonEmptyGuests, totalItems };
+    }
+
+    function updatePastePreview() {
+      const text = document.getElementById('notesInput').value;
+      const parsed = parseNotesOrder(text, currentTable);
+      const badge = document.getElementById('previewTableBadge');
+      const list = document.getElementById('previewList');
+      const applyBtn = document.getElementById('applyImportBtn');
+
+      badge.textContent = `Стол №${parsed.targetTable}${parsed.tableDetected ? ' (из заметки)' : ''}`;
+
+      if (parsed.totalItems === 0) {
+        list.innerHTML = '<div class="preview-empty">Вставьте или введите заметку — позиции распознаются автоматически</div>';
+        applyBtn.disabled = true;
+        applyBtn.textContent = 'Перенести в заказ';
+        return parsed;
+      }
+
+      let html = '';
+      parsed.guests.forEach((g, idx) => {
+        if (parsed.guests.length > 1) {
+          html += `<div class="preview-guest-label">Гость #${idx + 1}</div>`;
+        }
+        g.items.forEach(it => {
+          const sumStr = it.price > 0 ? `${it.price * it.qty} ₽` : 'своя поз.';
+          const codePart = it.code ? ` • #${escapeHtml(it.code)}` : '';
+          html += `
+            <div class="preview-row">
+              <div class="preview-row-left">
+                <span><strong>${escapeHtml(it.name)}</strong> ×${it.qty}</span>
+                <span style="font-size:0.72rem; color:var(--text-muted);">
+                  ${it.course} курс${codePart}${it.comment ? ' • ' + escapeHtml(it.comment) : ''}${it.isCustom ? ' • не из каталога' : ''}
+                </span>
+              </div>
+              <span class="preview-row-right">${sumStr}</span>
+            </div>
+          `;
+        });
+      });
+
+      list.innerHTML = html;
+      applyBtn.disabled = false;
+      applyBtn.textContent = `Перенести (${parsed.totalItems} шт.) → Стол №${parsed.targetTable}`;
+      return parsed;
+    }
+
+    function applyParsedOrder(parsed) {
+      if (!parsed || parsed.totalItems === 0) return false;
+
+      lastUndoSnapshot = {
+        tablesState: JSON.parse(JSON.stringify(tablesState)),
+        currentTable
+      };
+
+      const target = parsed.targetTable;
+      if (!tablesState[target]) {
+        tablesState[target] = { guests: [{ id: Date.now(), items: [] }] };
+      }
+
+      currentTable = target;
+      const mode = document.getElementById('importModeSelect').value;
+      if (mode === 'replace') {
+        tablesState[target] = { guests: [{ id: Date.now(), items: [] }] };
+      }
+
+      parsed.guests.forEach((g, gIdx) => {
+        g.items.forEach(item => {
+          addItemToGuest(gIdx, item, item.qty, item.comment, item.course);
+        });
+      });
+
+      saveState();
+      renderTablesBar();
+      renderCurrentTable();
+      togglePasteModal(false);
+      document.getElementById('notesInput').value = '';
+      updatePastePreview();
+      showToast(`Перенесено ${parsed.totalItems} поз. в Стол №${target}`, true);
+      return true;
+    }
+
+    /* ============================================================
+       ПОСЛЕДОВАТЕЛЬНОСТЬ КОДОВ ДЛЯ БЫСТРОГО ВВОДА В R-KEEPER
+       ============================================================ */
+    function buildKeeperSequence() {
+      const table = tablesState[currentTable];
+      const steps = [];
+      if (!table) return steps;
+
+      table.guests.forEach((g, gIdx) => {
+        g.items.forEach((item, iIdx) => {
+          const code = getCatalogCode(item);
+          steps.push({
+            key: `${currentTable}_${gIdx}_${iIdx}_${item.id}`,
+            guestNum: gIdx + 1,
+            code,
+            name: item.name,
+            qty: item.qty,
+            course: item.course,
+            comment: item.comment || ''
+          });
+        });
+      });
+      return steps;
+    }
+
+    function renderKeeperModal() {
+      const steps = buildKeeperSequence();
+      document.getElementById('keeperModalTitle').textContent = `⌨️ Коды для кипера • Стол №${currentTable}`;
+      const seqEl = document.getElementById('keeperSequenceText');
+      const listEl = document.getElementById('keeperStepsList');
+
+      if (steps.length === 0) {
+        seqEl.textContent = 'Стол пока пуст — добавьте позиции';
+        listEl.innerHTML = '<div class="preview-empty">Нет позиций для пробивки</div>';
+        return;
+      }
+
+      const seqParts = steps.map(s => {
+        const c = s.code ? s.code : '[код?]';
+        return s.qty > 1 ? `${c}×${s.qty}` : `${c}`;
+      });
+      seqEl.textContent = seqParts.join('  →  ');
+
+      listEl.innerHTML = steps.map((s, idx) => {
+        const doneClass = checkedKeeperSteps.has(s.key) ? 'done' : '';
+        return `
+          <div class="keeper-step ${doneClass}" data-step-key="${escapeAttr(s.key)}">
+            <div class="keeper-step-left">
+              <span class="keeper-step-code ${s.code ? '' : 'missing'}">${s.code ? escapeHtml(s.code) : 'нет кода'}</span>
+              <div class="preview-row-left">
+                <span style="font-weight:600; font-size:0.84rem;">${idx + 1}. ${escapeHtml(s.name)}</span>
+                <span style="font-size:0.72rem; color:var(--text-muted);">
+                  Гость #${s.guestNum} • ${s.course} курс${s.comment ? ' • ' + escapeHtml(s.comment) : ''}
+                </span>
+              </div>
+            </div>
+            <span class="keeper-step-qty">×${s.qty}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg);
+        } catch (err) {
+          showToast('Не удалось скопировать автоматически');
+        }
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function copyOrderToClipboard() {
+      const t = currentTable;
+      const guests = tablesState[t].guests;
+      const total = getTableTotal(t);
+      if (getTableItemsCount(t) === 0) {
+        showToast(`Стол №${t} пока пуст`);
+        return;
+      }
+
+      let text = `=== СТОЛ №${t} ===\n`;
+      guests.forEach((g, idx) => {
+        if (g.items.length > 0) {
+          text += `\n[Гость ${idx + 1}]\n`;
+          g.items.forEach(it => {
+            const code = getCatalogCode(it);
+            const codePrefix = code ? `[${code}] ` : '';
+            const pricePart = it.price > 0 ? ` = ${it.qty * it.price}₽` : '';
+            const commPart = it.comment ? ` (${it.comment})` : '';
+            text += `• ${codePrefix}${it.name} x${it.qty}${pricePart} [${it.course} курс]${commPart}\n`;
+          });
+        }
+      });
+      text += `\nИТОГО: ${total} ₽`;
+      copyTextSafe(text, `Чек Стола №${t} скопирован`);
+    }
+
+    function copyCodesOnly() {
+      const steps = buildKeeperSequence();
+      if (steps.length === 0) {
+        showToast(`Стол №${currentTable} пока пуст`);
+        return;
+      }
+      const lines = steps.map(s => `${s.code || '[код?]'} x${s.qty} — ${s.name}${s.comment ? ' (' + s.comment + ')' : ''}`);
+      copyTextSafe(`СТОЛ №${currentTable}\n` + lines.join('\n'), `Коды Стола №${currentTable} скопированы`);
+    }
+
+    /* ============================================================
+       МОДАЛКИ И ПОИСК
+       ============================================================ */
+    function toggleMenuModal(show) {
+      document.getElementById('menuModal').classList.toggle('active', show);
+      if (show) {
+        document.getElementById('modalMenuSearch').value = '';
+        renderCategoryPills();
+        renderMenuCatalog();
+      }
+    }
+
+    function togglePasteModal(show) {
+      const modal = document.getElementById('pasteModal');
+      modal.classList.toggle('active', show);
+      if (show) {
+        updatePastePreview();
+        setTimeout(() => document.getElementById('notesInput').focus(), 120);
+      }
+    }
+
+    function toggleKeeperModal(show) {
+      const modal = document.getElementById('keeperModal');
+      modal.classList.toggle('active', show);
+      if (show) {
+        checkedKeeperSteps.clear();
+        renderKeeperModal();
+      }
+    }
+
+    function handleQuickSearch() {
+      const input = document.getElementById('quickSearch');
+      const query = input.value.trim();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const resultsBox = document.getElementById('searchResults');
+      const grid = document.getElementById('searchResultsGrid');
+
+      clearBtn.classList.toggle('visible', query.length > 0);
+      if (!query) {
+        resultsBox.classList.remove('active');
+        return;
+      }
+
+      const normQ = normalizeText(query);
+      const matches = MENU_CATALOG.filter(item =>
+        normalizeText(item.name).includes(normQ) ||
+        normalizeText(item.cat).includes(normQ) ||
+        (item.code && item.code.includes(normQ)) ||
+        item.kw.some(k => k.includes(normQ) || normQ.includes(k))
+      ).slice(0, 12);
+
+      document.getElementById('searchTargetLabel').textContent = `→ Стол №${currentTable}, Гость #1`;
+      if (matches.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; font-size:0.8rem; color:var(--text-muted); padding:6px;">Ничего не найдено</div>`;
+      } else {
+        grid.innerHTML = matches.map(item => `
+          <button type="button" class="menu-card" data-quick-add-id="${item.id}">
+            <div class="menu-card-top">
+              <span class="menu-card-cat">${escapeHtml(item.cat)}</span>
+              ${item.code ? `<span class="keeper-code-pill">#${escapeHtml(item.code)}</span>` : ''}
+            </div>
+            <span class="menu-card-title">${escapeHtml(item.name)}</span>
+            <div class="menu-card-bottom">
+              <span class="menu-card-price">${item.price} ₽</span>
+              <span class="menu-card-vol">${escapeHtml(item.vol || '')}</span>
+            </div>
+          </button>
+        `).join('');
+      }
+      resultsBox.classList.add('active');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    /* ============================================================
+       СОБЫТИЯ
+       ============================================================ */
+    document.getElementById('tablesContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-table]');
+      if (!btn) return;
+      currentTable = btn.dataset.table;
+      saveState();
+      renderTablesBar();
+      renderCurrentTable();
+      handleQuickSearch();
+    });
+
+    document.getElementById('guestsContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const gIdx = parseInt(btn.dataset.guest, 10);
+      const iIdx = parseInt(btn.dataset.item, 10);
+
+      if (action === 'open-menu') {
+        activeGuestIndex = gIdx;
+        document.getElementById('modalTitle').textContent = `Гость #${gIdx + 1} • Выбор из меню`;
+        toggleMenuModal(true);
+      } else if (action === 'remove-guest') {
+        tablesState[currentTable].guests.splice(gIdx, 1);
+        saveState();
+        renderTablesBar();
+        renderCurrentTable();
+      } else if (action === 'qty-inc' || action === 'qty-dec') {
+        const guest = tablesState[currentTable].guests[gIdx];
+        guest.items[iIdx].qty += (action === 'qty-inc' ? 1 : -1);
+        if (guest.items[iIdx].qty <= 0) {
+          guest.items.splice(iIdx, 1);
+        }
+        saveState();
+        renderTablesBar();
+        renderCurrentTable();
+      } else if (action === 'toggle-course') {
+        const item = tablesState[currentTable].guests[gIdx].items[iIdx];
+        item.course = item.course >= 3 ? 1 : item.course + 1;
+        saveState();
+        renderCurrentTable();
+      }
+    });
+
+    document.getElementById('categoryPills').addEventListener('click', (e) => {
+      const pill = e.target.closest('[data-cat]');
+      if (!pill) return;
+      activeCategory = pill.dataset.cat;
+      renderCategoryPills();
+      renderMenuCatalog();
+    });
+
+    document.getElementById('modalMenuSearch').addEventListener('input', renderMenuCatalog);
+
+    document.getElementById('menuItemsGrid').addEventListener('click', (e) => {
+      const card = e.target.closest('[data-menu-id]');
+      if (!card) return;
+      const id = parseInt(card.dataset.menuId, 10);
+      const item = MENU_CATALOG.find(i => i.id === id);
+      if (!item) return;
+      addItemToGuest(activeGuestIndex, item, 1);
+      saveState();
+      toggleMenuModal(false);
+      renderTablesBar();
+      renderCurrentTable();
+      showToast(`Добавлено: ${item.name}`);
+    });
+
+    document.getElementById('searchResultsGrid').addEventListener('click', (e) => {
+      const card = e.target.closest('[data-quick-add-id]');
+      if (!card) return;
+      const id = parseInt(card.dataset.quickAddId, 10);
+      const item = MENU_CATALOG.find(i => i.id === id);
+      if (!item) return;
+      addItemToGuest(0, item, 1);
+      saveState();
+      renderTablesBar();
+      renderCurrentTable();
+      showToast(`Добавлено к Гостю #1: ${item.name}`);
+    });
+
+    document.getElementById('quickSearch').addEventListener('input', handleQuickSearch);
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      document.getElementById('quickSearch').value = '';
+      handleQuickSearch();
+    });
+
+    document.getElementById('addGuestBtn').addEventListener('click', () => {
+      tablesState[currentTable].guests.push({ id: Date.now(), items: [] });
+      saveState();
+      renderCurrentTable();
+      showToast(`Добавлен Гость #${tablesState[currentTable].guests.length}`);
+    });
+
+    // Модалка кипера
+    document.getElementById('openKeeperModalBtn').addEventListener('click', () => toggleKeeperModal(true));
+    document.getElementById('closeKeeperModalBtn').addEventListener('click', () => toggleKeeperModal(false));
+    document.getElementById('keeperModal').addEventListener('click', (e) => {
+      if (e.target.id === 'keeperModal') toggleKeeperModal(false);
+    });
+    document.getElementById('keeperStepsList').addEventListener('click', (e) => {
+      const step = e.target.closest('[data-step-key]');
+      if (!step) return;
+      const key = step.dataset.stepKey;
+      if (checkedKeeperSteps.has(key)) checkedKeeperSteps.delete(key);
+      else checkedKeeperSteps.add(key);
+      renderKeeperModal();
+    });
+    document.getElementById('copyOrderBtn').addEventListener('click', copyOrderToClipboard);
+    document.getElementById('copyCodesOnlyBtn').addEventListener('click', copyCodesOnly);
+
+    // Модалка меню
+    document.getElementById('closeMenuModalBtn').addEventListener('click', () => toggleMenuModal(false));
+    document.getElementById('menuModal').addEventListener('click', (e) => {
+      if (e.target.id === 'menuModal') toggleMenuModal(false);
+    });
+
+    // Модалка вставки из заметок
+    document.getElementById('openPasteBtn').addEventListener('click', () => togglePasteModal(true));
+    document.getElementById('closePasteModalBtn').addEventListener('click', () => togglePasteModal(false));
+    document.getElementById('pasteModal').addEventListener('click', (e) => {
+      if (e.target.id === 'pasteModal') togglePasteModal(false);
+    });
+
+    const notesInputEl = document.getElementById('notesInput');
+    notesInputEl.addEventListener('input', updatePastePreview);
+
+    notesInputEl.addEventListener('paste', (e) => {
+      const autoTransfer = document.getElementById('autoTransferToggle').checked;
+      if (!autoTransfer) return;
+      const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
+      if (!pasted || !pasted.trim()) return;
+      setTimeout(() => {
+        const parsed = updatePastePreview();
+        if (parsed.totalItems > 0) {
+          applyParsedOrder(parsed);
+        }
+      }, 60);
+    });
+
+    document.getElementById('clipboardPasteBtn').addEventListener('click', async () => {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (!text.trim()) {
+            showToast('Буфер обмена пуст');
+            return;
+          }
+          notesInputEl.value = text;
+          const parsed = updatePastePreview();
+          if (document.getElementById('autoTransferToggle').checked && parsed.totalItems > 0) {
+            applyParsedOrder(parsed);
+          }
+        } catch (err) {
+          showToast('Нажмите в поле ниже и выберите «Вставить»');
+          notesInputEl.focus();
+        }
+      } else {
+        showToast('Нажмите в поле ниже и выберите «Вставить»');
+        notesInputEl.focus();
+      }
+    });
+
+    document.getElementById('fillExampleBtn').addEventListener('click', () => {
+      notesInputEl.value = [
+        'Стол 3',
+        'Гость 1:',
+        'Плов ташкентский 1',
+        'Ачик-чучук',
+        'Шашлык из баранины 2 (без лука)',
+        'Гость 2:',
+        'Том-Ям с морепродуктами',
+        'Хачапури по-аджарски',
+        'Ташкентский чай'
+      ].join('\n');
+      updatePastePreview();
+    });
+
+    document.getElementById('clearPasteBtn').addEventListener('click', () => {
+      notesInputEl.value = '';
+      updatePastePreview();
+      notesInputEl.focus();
+    });
+
+    document.getElementById('applyImportBtn').addEventListener('click', () => {
+      const parsed = updatePastePreview();
+      applyParsedOrder(parsed);
+    });
+
+    document.getElementById('toastUndoBtn').addEventListener('click', () => {
+      if (!lastUndoSnapshot) return;
+      tablesState = lastUndoSnapshot.tablesState;
+      currentTable = lastUndoSnapshot.currentTable;
+      lastUndoSnapshot = null;
+      saveState();
+      renderTablesBar();
+      renderCurrentTable();
+      showToast('Импорт отменён');
+    });
+
+    /* ============================================================
+       ИНТЕГРАЦИЯ С TELEGRAM MINI APPS (WEB APP SDK)
+       ============================================================ */
+    const tgApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    const isInsideTelegram = Boolean(tgApp && tgApp.initData && tgApp.initData.length > 0);
+
+    function tgHaptic(type = 'light') {
+      try {
+        if (!tgApp || !tgApp.HapticFeedback) return;
+        if (type === 'success' || type === 'warning' || type === 'error') {
+          tgApp.HapticFeedback.notificationOccurred(type);
+        } else {
+          tgApp.HapticFeedback.impactOccurred(type);
+        }
+      } catch (e) {}
+    }
+
+    function syncToTelegramCloud() {
+      try {
+        if (!isInsideTelegram || !tgApp.CloudStorage) return;
+        const payload = JSON.stringify({ tablesState, currentTable });
+        if (payload.length < 4000) {
+          tgApp.CloudStorage.setItem(STORAGE_KEY, payload);
+        }
+      } catch (e) {}
+    }
+
+    function loadFromTelegramCloud() {
+      try {
+        if (!isInsideTelegram || !tgApp.CloudStorage) return;
+        tgApp.CloudStorage.getItem(STORAGE_KEY, (err, val) => {
+          if (err || !val) return;
+          try {
+            const parsed = JSON.parse(val);
+            if (parsed && parsed.tablesState && typeof parsed.tablesState === 'object') {
+              const localHasItems = Object.keys(tablesState).some(t => getTableItemsCount(t) > 0);
+              if (!localHasItems) {
+                tablesState = parsed.tablesState;
+                if (parsed.currentTable && tablesState[parsed.currentTable]) {
+                  currentTable = parsed.currentTable;
+                }
+                renderTablesBar();
+                renderCurrentTable();
+              }
+            }
+          } catch (e) {}
+        });
+      } catch (e) {}
+    }
+
+    function initTelegramMiniApp() {
+      if (!tgApp) return;
+      try {
+        tgApp.ready();
+        tgApp.expand();
+        if (tgApp.setHeaderColor) tgApp.setHeaderColor('#0d0f12');
+        if (tgApp.setBackgroundColor) tgApp.setBackgroundColor('#0d0f12');
+        if (tgApp.disableVerticalSwipes) tgApp.disableVerticalSwipes();
+        if (tgApp.enableClosingConfirmation) tgApp.enableClosingConfirmation();
+      } catch (e) {}
+
+      if (isInsideTelegram) {
+        const badge = document.querySelector('.badge-shift');
+        if (badge) badge.textContent = '● Telegram Mini App';
+        loadFromTelegramCloud();
+      }
+    }
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      tgHaptic('light');
+      if (isInsideTelegram && tgApp.requestFullscreen) {
+        try {
+          if (tgApp.isFullscreen && tgApp.exitFullscreen) {
+            tgApp.exitFullscreen();
+          } else {
+            tgApp.requestFullscreen();
+          }
+          return;
+        } catch (e) {}
+      }
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Откройте приложение в Telegram для полноэкранного режима');
+        });
+      } else if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      } else {
+        showToast('Полноэкранный режим доступен в Telegram');
+      }
+    });
+
+    document.getElementById('homeScreenBtn').addEventListener('click', () => {
+      tgHaptic('medium');
+      if (isInsideTelegram && tgApp.addToHomeScreen) {
+        try {
+          tgApp.addToHomeScreen();
+          showToast('Ярлык добавляется на главный экран');
+          return;
+        } catch (e) {}
+      }
+      showToast('В браузере нажмите «Поделиться» → «На экран Домой»');
+    });
+
+    // Подключаем облачную синхронизацию Telegram к saveState
+    const _baseSaveState = saveState;
+    saveState = function() {
+      _baseSaveState();
+      syncToTelegramCloud();
+    };
+
+    // Инициализация
+    loadState();
+    initTelegramMiniApp();
+    renderTablesBar();
+    renderCurrentTable();
+    renderCategoryPills();
+    renderMenuCatalog();
+  </script>
+</body>
+</html>
